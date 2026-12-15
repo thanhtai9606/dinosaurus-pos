@@ -16,3 +16,7 @@ func CustomerCode(seq int64) string {
 func ProductCode(seq int64) string {
 	return fmt.Sprintf("P-%06d", seq)
 }
+
+func PurchaseOrderNo(date time.Time, dailySeq int32) string {
+	return fmt.Sprintf("PO-%s-%03d", date.Format("20060102"), dailySeq)
+}

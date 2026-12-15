@@ -21,6 +21,10 @@ import (
 	notif_repo "dinosaurus-pos/internal/notifications/repository"
 	"dinosaurus-pos/internal/stock_ops"
 	ops_repo "dinosaurus-pos/internal/stock_ops/repository"
+	"dinosaurus-pos/internal/purchase_orders"
+	po_repo "dinosaurus-pos/internal/purchase_orders/repository"
+	"dinosaurus-pos/internal/stock_lots"
+	lots_repo "dinosaurus-pos/internal/stock_lots/repository"
 	"dinosaurus-pos/internal/stock_receipts"
 	sr_repo "dinosaurus-pos/internal/stock_receipts/repository"
 	"dinosaurus-pos/internal/warehouse"
@@ -120,6 +124,8 @@ type AppContainer struct {
 	MeasurementUnitHandler    measurement_units.IHandler
 	SupplierHandler           suppliers.ISupplierHandler
 	StockReceiptHandler       stock_receipts.IStockReceiptHandler
+	PurchaseOrderHandler      *purchase_orders.Handler
+	StockLotsHandler          *stock_lots.Handler
 	WarehouseHandler          warehouse.IHandler
 	StockOpsHandler           stock_ops.IHandler
 	SupplierDebtHandler       supplier_debts.ISupplierDebtHandler
@@ -260,7 +266,8 @@ func BuildAppContainer(app *App) *AppContainer {
 	}
 	settingsRepoForSeed := settings_repo.New(tenantDB)
 	financialSeeder := settings.NewFinancialSeeder(settingsRepoForSeed, app.Logger)
-	tenantService := tenants.NewService(tenantRepo, userRepo, app.Logger, tenantDefaults, tenantCatalogSeeder, financialSeeder)
+	menuPresetSeeder := settings.NewMenuPresetSeeder(settingsRepoForSeed, app.Logger)
+	tenantService := tenants.NewService(tenantRepo, userRepo, app.Logger, tenantDefaults, tenantCatalogSeeder, financialSeeder, menuPresetSeeder)
 	tenantLookupCache := tenants.NewLookupCache(app.RedisCache)
 	tenantHandler := tenants.NewHandler(tenantRepo, tenantService, app.Logger, platformAudit, tenantLookupCache, platformOverviewCache)
 	userService := user.NewUsrService(userRepo, tenantRepo, app.Logger, activityService, userAvatarRepo)
@@ -296,8 +303,13 @@ func BuildAppContainer(app *App) *AppContainer {
 
 	// Stock receipt Module
 	stockReceiptRepo := sr_repo.New(tenantDB)
-	stockReceiptService := stock_receipts.NewStockReceiptService(stockReceiptRepo, app.Store, app.Logger, notificationService)
+	purchaseOrderRepo := po_repo.New(tenantDB)
+	stockLotsRepo := lots_repo.New(tenantDB)
+	stockReceiptService := stock_receipts.NewStockReceiptService(stockReceiptRepo, purchaseOrderRepo, stockLotsRepo, app.Store, app.Logger, notificationService)
 	stockReceiptHandler := stock_receipts.NewStockReceiptHandler(stockReceiptService, app.Logger)
+	purchaseOrderService := purchase_orders.NewService(purchaseOrderRepo, app.Store, stockReceiptService, app.Logger)
+	purchaseOrderHandler := purchase_orders.NewHandler(purchaseOrderService, app.Logger)
+	stockLotsHandler := stock_lots.NewHandler(stockLotsRepo, app.Logger)
 
 	shiftRepo := shift_repo.New(tenantDB)
 
@@ -404,6 +416,8 @@ func BuildAppContainer(app *App) *AppContainer {
 		MeasurementUnitHandler:    measurementUnitHandler,
 		SupplierHandler:           supplierHandler,
 		StockReceiptHandler:       stockReceiptHandler,
+		PurchaseOrderHandler:      purchaseOrderHandler,
+		StockLotsHandler:          stockLotsHandler,
 		WarehouseHandler:          warehouseHandler,
 		StockOpsHandler:           stockOpsHandler,
 		SupplierDebtHandler:       supplierDebtHandler,

@@ -3,8 +3,8 @@ SELECT COUNT(*)::int FROM stock_receipts
 WHERE created_at::date = $1::date;
 
 -- name: CreateStockReceipt :one
-INSERT INTO stock_receipts (receipt_no, supplier_id, status, received_at, note, created_by, warehouse_id)
-VALUES ($1, $2, 'draft', $3, $4, $5, $6)
+INSERT INTO stock_receipts (receipt_no, supplier_id, status, received_at, note, created_by, warehouse_id, purchase_order_id)
+VALUES ($1, $2, 'draft', $3, $4, $5, $6, $7)
 RETURNING *;
 
 -- name: GetStockReceiptByID :one
@@ -58,9 +58,9 @@ DELETE FROM stock_receipt_items WHERE receipt_id = $1;
 -- name: InsertStockReceiptItem :one
 INSERT INTO stock_receipt_items (
     receipt_id, product_id, quantity, unit_cost, unit_sell_price,
-    product_unit_id, sale_unit_name, factor_to_base
+    product_unit_id, sale_unit_name, factor_to_base, expiry_date
 )
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
 RETURNING *;
 
 -- name: ListStockReceiptItems :many

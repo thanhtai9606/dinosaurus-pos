@@ -11,7 +11,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
-import { PackagePlus } from 'lucide-react'
+import { PackagePlus, AlertTriangle } from 'lucide-react'
+import { useExpiringStockQuery } from '@/lib/api/query/expiringStock'
+import { Badge } from '@/components/ui/badge'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 type InventoryList = {
     products: Array<{
@@ -61,6 +64,9 @@ function InventoryPage() {
         [page, limit, lowStockOnly],
     )
     const { data } = useQuery(inventoryQueryOptions(listParams))
+    const [expiryDays, setExpiryDays] = useState(30)
+    const { data: expiringLots, isAllowed: canViewExpiring } = useExpiringStockQuery(expiryDays)
+
     return (
         <div className="space-y-4 p-4">
             <Card>
@@ -120,6 +126,79 @@ function InventoryPage() {
                     ) : null}
                 </CardContent>
             </Card>
+
+            {canViewExpiring && (
+                <Card>
+                    <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <CardTitle className="flex items-center gap-2">
+                                <AlertTriangle className="h-5 w-5 text-amber-500" />
+                                {t('expiringStock.title')}
+                            </CardTitle>
+                            <CardDescription>{t('expiringStock.description')}</CardDescription>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <Label htmlFor="expiry-days">{t('expiringStock.within_days')}</Label>
+                            <Select value={String(expiryDays)} onValueChange={(v) => setExpiryDays(Number(v))}>
+                                <SelectTrigger id="expiry-days" className="w-28">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {[7, 14, 30, 60, 90].map((d) => (
+                                        <SelectItem key={d} value={String(d)}>
+                                            {d}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </CardHeader>
+                    <CardContent>
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>{t('expiringStock.fields.product')}</TableHead>
+                                    <TableHead>{t('expiringStock.fields.warehouse')}</TableHead>
+                                    <TableHead>{t('expiringStock.fields.expiry_date')}</TableHead>
+                                    <TableHead className="text-right">{t('expiringStock.fields.qty')}</TableHead>
+                                    <TableHead className="text-right">{t('expiringStock.fields.days_left')}</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {(expiringLots || []).length === 0 ? (
+                                    <TableRow>
+                                        <TableCell colSpan={5} className="text-center text-muted-foreground">
+                                            {t('expiringStock.empty')}
+                                        </TableCell>
+                                    </TableRow>
+                                ) : (
+                                    (expiringLots || []).map((lot) => (
+                                        <TableRow key={lot.id}>
+                                            <TableCell className="font-medium">{lot.product_name}</TableCell>
+                                            <TableCell>{lot.warehouse_name}</TableCell>
+                                            <TableCell className="font-mono text-sm">{lot.expiry_date}</TableCell>
+                                            <TableCell className="text-right">{lot.quantity_on_hand}</TableCell>
+                                            <TableCell className="text-right">
+                                                <Badge
+                                                    variant={
+                                                        lot.days_until_expiry <= 7
+                                                            ? 'destructive'
+                                                            : lot.days_until_expiry <= 14
+                                                              ? 'secondary'
+                                                              : 'outline'
+                                                    }
+                                                >
+                                                    {lot.days_until_expiry}
+                                                </Badge>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                )}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
+            )}
         </div>
     )
 }

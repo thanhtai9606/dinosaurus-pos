@@ -52,18 +52,19 @@ func (q *Queries) CountStockReceiptsOnDate(ctx context.Context, dollar_1 pgtype.
 }
 
 const createStockReceipt = `-- name: CreateStockReceipt :one
-INSERT INTO stock_receipts (receipt_no, supplier_id, status, received_at, note, created_by, warehouse_id)
-VALUES ($1, $2, 'draft', $3, $4, $5, $6)
-RETURNING id, receipt_no, supplier_id, status, received_at, note, created_by, created_at, updated_at, payment_mode, amount_paid, tenant_id, warehouse_id
+INSERT INTO stock_receipts (receipt_no, supplier_id, status, received_at, note, created_by, warehouse_id, purchase_order_id)
+VALUES ($1, $2, 'draft', $3, $4, $5, $6, $7)
+RETURNING id, receipt_no, supplier_id, status, received_at, note, created_by, created_at, updated_at, payment_mode, amount_paid, tenant_id, warehouse_id, purchase_order_id
 `
 
 type CreateStockReceiptParams struct {
-	ReceiptNo   string             `json:"receipt_no"`
-	SupplierID  pgtype.UUID        `json:"supplier_id"`
-	ReceivedAt  pgtype.Timestamptz `json:"received_at"`
-	Note        *string            `json:"note"`
-	CreatedBy   pgtype.UUID        `json:"created_by"`
-	WarehouseID pgtype.UUID        `json:"warehouse_id"`
+	ReceiptNo       string             `json:"receipt_no"`
+	SupplierID      pgtype.UUID        `json:"supplier_id"`
+	ReceivedAt      pgtype.Timestamptz `json:"received_at"`
+	Note            *string            `json:"note"`
+	CreatedBy       pgtype.UUID        `json:"created_by"`
+	WarehouseID     pgtype.UUID        `json:"warehouse_id"`
+	PurchaseOrderID pgtype.UUID        `json:"purchase_order_id"`
 }
 
 func (q *Queries) CreateStockReceipt(ctx context.Context, arg CreateStockReceiptParams) (StockReceipt, error) {
@@ -74,6 +75,7 @@ func (q *Queries) CreateStockReceipt(ctx context.Context, arg CreateStockReceipt
 		arg.Note,
 		arg.CreatedBy,
 		arg.WarehouseID,
+		arg.PurchaseOrderID,
 	)
 	var i StockReceipt
 	err := row.Scan(
@@ -90,6 +92,7 @@ func (q *Queries) CreateStockReceipt(ctx context.Context, arg CreateStockReceipt
 		&i.AmountPaid,
 		&i.TenantID,
 		&i.WarehouseID,
+		&i.PurchaseOrderID,
 	)
 	return i, err
 }
@@ -114,7 +117,7 @@ func (q *Queries) DeleteStockReceiptItems(ctx context.Context, receiptID uuid.UU
 }
 
 const getStockReceiptByID = `-- name: GetStockReceiptByID :one
-SELECT id, receipt_no, supplier_id, status, received_at, note, created_by, created_at, updated_at, payment_mode, amount_paid, tenant_id, warehouse_id FROM stock_receipts WHERE id = $1
+SELECT id, receipt_no, supplier_id, status, received_at, note, created_by, created_at, updated_at, payment_mode, amount_paid, tenant_id, warehouse_id, purchase_order_id FROM stock_receipts WHERE id = $1
 `
 
 func (q *Queries) GetStockReceiptByID(ctx context.Context, id uuid.UUID) (StockReceipt, error) {
@@ -134,6 +137,7 @@ func (q *Queries) GetStockReceiptByID(ctx context.Context, id uuid.UUID) (StockR
 		&i.AmountPaid,
 		&i.TenantID,
 		&i.WarehouseID,
+		&i.PurchaseOrderID,
 	)
 	return i, err
 }
@@ -141,10 +145,10 @@ func (q *Queries) GetStockReceiptByID(ctx context.Context, id uuid.UUID) (StockR
 const insertStockReceiptItem = `-- name: InsertStockReceiptItem :one
 INSERT INTO stock_receipt_items (
     receipt_id, product_id, quantity, unit_cost, unit_sell_price,
-    product_unit_id, sale_unit_name, factor_to_base
+    product_unit_id, sale_unit_name, factor_to_base, expiry_date
 )
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-RETURNING id, receipt_id, product_id, quantity, unit_cost, line_total, created_at, unit_sell_price, product_unit_id, sale_unit_name, factor_to_base
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+RETURNING id, receipt_id, product_id, quantity, unit_cost, line_total, created_at, unit_sell_price, product_unit_id, sale_unit_name, factor_to_base, expiry_date
 `
 
 type InsertStockReceiptItemParams struct {
@@ -156,6 +160,7 @@ type InsertStockReceiptItemParams struct {
 	ProductUnitID pgtype.UUID    `json:"product_unit_id"`
 	SaleUnitName  *string        `json:"sale_unit_name"`
 	FactorToBase  pgtype.Numeric `json:"factor_to_base"`
+	ExpiryDate    pgtype.Date    `json:"expiry_date"`
 }
 
 func (q *Queries) InsertStockReceiptItem(ctx context.Context, arg InsertStockReceiptItemParams) (StockReceiptItem, error) {
@@ -168,6 +173,7 @@ func (q *Queries) InsertStockReceiptItem(ctx context.Context, arg InsertStockRec
 		arg.ProductUnitID,
 		arg.SaleUnitName,
 		arg.FactorToBase,
+		arg.ExpiryDate,
 	)
 	var i StockReceiptItem
 	err := row.Scan(
@@ -182,14 +188,14 @@ func (q *Queries) InsertStockReceiptItem(ctx context.Context, arg InsertStockRec
 		&i.ProductUnitID,
 		&i.SaleUnitName,
 		&i.FactorToBase,
+		&i.ExpiryDate,
 	)
 	return i, err
 }
 
 const listStockReceiptItems = `-- name: ListStockReceiptItems :many
 SELECT
-    i.id, i.receipt_id, i.product_id, i.quantity, i.unit_cost, i.line_total, i.created_at, i.unit_sell_price,
-    i.product_unit_id, i.sale_unit_name, i.factor_to_base,
+    i.id, i.receipt_id, i.product_id, i.quantity, i.unit_cost, i.line_total, i.created_at, i.unit_sell_price, i.product_unit_id, i.sale_unit_name, i.factor_to_base, i.expiry_date,
     p.name AS product_name,
     p.sku AS product_sku,
     p.barcode AS product_barcode,
@@ -213,6 +219,7 @@ type ListStockReceiptItemsRow struct {
 	ProductUnitID    pgtype.UUID        `json:"product_unit_id"`
 	SaleUnitName     *string            `json:"sale_unit_name"`
 	FactorToBase     pgtype.Numeric     `json:"factor_to_base"`
+	ExpiryDate       pgtype.Date        `json:"expiry_date"`
 	ProductName      string             `json:"product_name"`
 	ProductSku       *string            `json:"product_sku"`
 	ProductBarcode   *string            `json:"product_barcode"`
@@ -241,6 +248,7 @@ func (q *Queries) ListStockReceiptItems(ctx context.Context, receiptID uuid.UUID
 			&i.ProductUnitID,
 			&i.SaleUnitName,
 			&i.FactorToBase,
+			&i.ExpiryDate,
 			&i.ProductName,
 			&i.ProductSku,
 			&i.ProductBarcode,
@@ -258,7 +266,7 @@ func (q *Queries) ListStockReceiptItems(ctx context.Context, receiptID uuid.UUID
 }
 
 const listStockReceipts = `-- name: ListStockReceipts :many
-SELECT sr.id, sr.receipt_no, sr.supplier_id, sr.status, sr.received_at, sr.note, sr.created_by, sr.created_at, sr.updated_at, sr.payment_mode, sr.amount_paid, sr.tenant_id, sr.warehouse_id, s.name AS supplier_name
+SELECT sr.id, sr.receipt_no, sr.supplier_id, sr.status, sr.received_at, sr.note, sr.created_by, sr.created_at, sr.updated_at, sr.payment_mode, sr.amount_paid, sr.tenant_id, sr.warehouse_id, sr.purchase_order_id, s.name AS supplier_name
 FROM stock_receipts sr
 LEFT JOIN suppliers s ON s.id = sr.supplier_id AND s.deleted_at IS NULL
 WHERE ($3::stock_receipt_status IS NULL OR sr.status = $3)
@@ -279,20 +287,21 @@ type ListStockReceiptsParams struct {
 }
 
 type ListStockReceiptsRow struct {
-	ID           uuid.UUID               `json:"id"`
-	ReceiptNo    string                  `json:"receipt_no"`
-	SupplierID   pgtype.UUID             `json:"supplier_id"`
-	Status       StockReceiptStatus      `json:"status"`
-	ReceivedAt   pgtype.Timestamptz      `json:"received_at"`
-	Note         *string                 `json:"note"`
-	CreatedBy    pgtype.UUID             `json:"created_by"`
-	CreatedAt    pgtype.Timestamptz      `json:"created_at"`
-	UpdatedAt    pgtype.Timestamptz      `json:"updated_at"`
-	PaymentMode  StockReceiptPaymentMode `json:"payment_mode"`
-	AmountPaid   pgtype.Numeric          `json:"amount_paid"`
-	TenantID     uuid.UUID               `json:"tenant_id"`
-	WarehouseID  pgtype.UUID             `json:"warehouse_id"`
-	SupplierName *string                 `json:"supplier_name"`
+	ID              uuid.UUID               `json:"id"`
+	ReceiptNo       string                  `json:"receipt_no"`
+	SupplierID      pgtype.UUID             `json:"supplier_id"`
+	Status          StockReceiptStatus      `json:"status"`
+	ReceivedAt      pgtype.Timestamptz      `json:"received_at"`
+	Note            *string                 `json:"note"`
+	CreatedBy       pgtype.UUID             `json:"created_by"`
+	CreatedAt       pgtype.Timestamptz      `json:"created_at"`
+	UpdatedAt       pgtype.Timestamptz      `json:"updated_at"`
+	PaymentMode     StockReceiptPaymentMode `json:"payment_mode"`
+	AmountPaid      pgtype.Numeric          `json:"amount_paid"`
+	TenantID        uuid.UUID               `json:"tenant_id"`
+	WarehouseID     pgtype.UUID             `json:"warehouse_id"`
+	PurchaseOrderID pgtype.UUID             `json:"purchase_order_id"`
+	SupplierName    *string                 `json:"supplier_name"`
 }
 
 func (q *Queries) ListStockReceipts(ctx context.Context, arg ListStockReceiptsParams) ([]ListStockReceiptsRow, error) {
@@ -325,6 +334,7 @@ func (q *Queries) ListStockReceipts(ctx context.Context, arg ListStockReceiptsPa
 			&i.AmountPaid,
 			&i.TenantID,
 			&i.WarehouseID,
+			&i.PurchaseOrderID,
 			&i.SupplierName,
 		); err != nil {
 			return nil, err
@@ -341,7 +351,7 @@ const setStockReceiptStatus = `-- name: SetStockReceiptStatus :one
 UPDATE stock_receipts
 SET status = $2, updated_at = NOW()
 WHERE id = $1
-RETURNING id, receipt_no, supplier_id, status, received_at, note, created_by, created_at, updated_at, payment_mode, amount_paid, tenant_id, warehouse_id
+RETURNING id, receipt_no, supplier_id, status, received_at, note, created_by, created_at, updated_at, payment_mode, amount_paid, tenant_id, warehouse_id, purchase_order_id
 `
 
 type SetStockReceiptStatusParams struct {
@@ -366,6 +376,7 @@ func (q *Queries) SetStockReceiptStatus(ctx context.Context, arg SetStockReceipt
 		&i.AmountPaid,
 		&i.TenantID,
 		&i.WarehouseID,
+		&i.PurchaseOrderID,
 	)
 	return i, err
 }
@@ -390,7 +401,7 @@ SET supplier_id = $2,
     note = $4,
     updated_at = NOW()
 WHERE id = $1 AND status = 'draft'
-RETURNING id, receipt_no, supplier_id, status, received_at, note, created_by, created_at, updated_at, payment_mode, amount_paid, tenant_id, warehouse_id
+RETURNING id, receipt_no, supplier_id, status, received_at, note, created_by, created_at, updated_at, payment_mode, amount_paid, tenant_id, warehouse_id, purchase_order_id
 `
 
 type UpdateStockReceiptDraftParams struct {
@@ -422,6 +433,7 @@ func (q *Queries) UpdateStockReceiptDraft(ctx context.Context, arg UpdateStockRe
 		&i.AmountPaid,
 		&i.TenantID,
 		&i.WarehouseID,
+		&i.PurchaseOrderID,
 	)
 	return i, err
 }

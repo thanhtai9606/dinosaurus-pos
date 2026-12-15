@@ -28,6 +28,7 @@ import { Route as DashboardProductRouteImport } from './routes/_dashboard.produc
 import { Route as DashboardProductGroupsRouteImport } from './routes/_dashboard.product-groups'
 import { Route as DashboardProductUnitsRouteImport } from './routes/_dashboard.product-units'
 import { Route as DashboardPromotionsRouteImport } from './routes/_dashboard.promotions'
+import { Route as DashboardPurchaseOrdersRouteImport } from './routes/_dashboard.purchase-orders'
 import { Route as DashboardReportsRouteImport } from './routes/_dashboard.reports'
 import { Route as DashboardRetailPosRouteImport } from './routes/_dashboard.retail-pos'
 import { Route as DashboardSalesOrdersRouteImport } from './routes/_dashboard.sales-orders'
@@ -48,6 +49,7 @@ import { Route as DashboardPlatformAuditRouteImport } from './routes/_dashboard.
 import { Route as DashboardPlatformOpsRouteImport } from './routes/_dashboard.platform.ops'
 import { Route as DashboardPlatformOverviewRouteImport } from './routes/_dashboard.platform.overview'
 import { Route as DashboardPlatformUsersRouteImport } from './routes/_dashboard.platform.users'
+import { Route as DashboardPurchaseOrdersNewRouteImport } from './routes/_dashboard.purchase-orders.new'
 import { Route as DashboardStockAdjustmentsNewRouteImport } from './routes/_dashboard.stock-adjustments.new'
 import { Route as DashboardStockReceiptsNewRouteImport } from './routes/_dashboard.stock-receipts.new'
 
@@ -143,6 +145,11 @@ const DashboardProductUnitsRoute = DashboardProductUnitsRouteImport.update({
 const DashboardPromotionsRoute = DashboardPromotionsRouteImport.update({
   id: '/promotions',
   path: '/promotions',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardPurchaseOrdersRoute = DashboardPurchaseOrdersRouteImport.update({
+  id: '/purchase-orders',
+  path: '/purchase-orders',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardReportsRoute = DashboardReportsRouteImport.update({
@@ -247,6 +254,12 @@ const DashboardPlatformUsersRoute = DashboardPlatformUsersRouteImport.update({
   path: '/platform/users',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardPurchaseOrdersNewRoute =
+  DashboardPurchaseOrdersNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => DashboardPurchaseOrdersRoute,
+  } as any)
 const DashboardStockAdjustmentsNewRoute =
   DashboardStockAdjustmentsNewRouteImport.update({
     id: '/new',
@@ -279,6 +292,7 @@ export interface FileRoutesByFullPath {
   '/product-groups': typeof DashboardProductGroupsRoute
   '/product-units': typeof DashboardProductUnitsRoute
   '/promotions': typeof DashboardPromotionsRoute
+  '/purchase-orders': typeof DashboardPurchaseOrdersRouteWithChildren
   '/reports': typeof DashboardReportsRoute
   '/retail-pos': typeof DashboardRetailPosRoute
   '/sales-orders': typeof DashboardSalesOrdersRoute
@@ -299,6 +313,7 @@ export interface FileRoutesByFullPath {
   '/platform/ops': typeof DashboardPlatformOpsRoute
   '/platform/overview': typeof DashboardPlatformOverviewRoute
   '/platform/users': typeof DashboardPlatformUsersRoute
+  '/purchase-orders/new': typeof DashboardPurchaseOrdersNewRoute
   '/stock-adjustments/new': typeof DashboardStockAdjustmentsNewRoute
   '/stock-receipts/new': typeof DashboardStockReceiptsNewRoute
 }
@@ -320,6 +335,7 @@ export interface FileRoutesByTo {
   '/product-groups': typeof DashboardProductGroupsRoute
   '/product-units': typeof DashboardProductUnitsRoute
   '/promotions': typeof DashboardPromotionsRoute
+  '/purchase-orders': typeof DashboardPurchaseOrdersRouteWithChildren
   '/reports': typeof DashboardReportsRoute
   '/retail-pos': typeof DashboardRetailPosRoute
   '/sales-orders': typeof DashboardSalesOrdersRoute
@@ -341,6 +357,7 @@ export interface FileRoutesByTo {
   '/platform/ops': typeof DashboardPlatformOpsRoute
   '/platform/overview': typeof DashboardPlatformOverviewRoute
   '/platform/users': typeof DashboardPlatformUsersRoute
+  '/purchase-orders/new': typeof DashboardPurchaseOrdersNewRoute
   '/stock-adjustments/new': typeof DashboardStockAdjustmentsNewRoute
   '/stock-receipts/new': typeof DashboardStockReceiptsNewRoute
 }
@@ -364,6 +381,7 @@ export interface FileRoutesById {
   '/_dashboard/product-groups': typeof DashboardProductGroupsRoute
   '/_dashboard/product-units': typeof DashboardProductUnitsRoute
   '/_dashboard/promotions': typeof DashboardPromotionsRoute
+  '/_dashboard/purchase-orders': typeof DashboardPurchaseOrdersRouteWithChildren
   '/_dashboard/reports': typeof DashboardReportsRoute
   '/_dashboard/retail-pos': typeof DashboardRetailPosRoute
   '/_dashboard/sales-orders': typeof DashboardSalesOrdersRoute
@@ -385,6 +403,7 @@ export interface FileRoutesById {
   '/_dashboard/platform/ops': typeof DashboardPlatformOpsRoute
   '/_dashboard/platform/overview': typeof DashboardPlatformOverviewRoute
   '/_dashboard/platform/users': typeof DashboardPlatformUsersRoute
+  '/_dashboard/purchase-orders/new': typeof DashboardPurchaseOrdersNewRoute
   '/_dashboard/stock-adjustments/new': typeof DashboardStockAdjustmentsNewRoute
   '/_dashboard/stock-receipts/new': typeof DashboardStockReceiptsNewRoute
 }
@@ -409,6 +428,7 @@ export interface FileRouteTypes {
     | '/product-groups'
     | '/product-units'
     | '/promotions'
+    | '/purchase-orders'
     | '/reports'
     | '/retail-pos'
     | '/sales-orders'
@@ -429,6 +449,7 @@ export interface FileRouteTypes {
     | '/platform/ops'
     | '/platform/overview'
     | '/platform/users'
+    | '/purchase-orders/new'
     | '/stock-adjustments/new'
     | '/stock-receipts/new'
   fileRoutesByTo: FileRoutesByTo
@@ -450,6 +471,7 @@ export interface FileRouteTypes {
     | '/product-groups'
     | '/product-units'
     | '/promotions'
+    | '/purchase-orders'
     | '/reports'
     | '/retail-pos'
     | '/sales-orders'
@@ -471,6 +493,7 @@ export interface FileRouteTypes {
     | '/platform/ops'
     | '/platform/overview'
     | '/platform/users'
+    | '/purchase-orders/new'
     | '/stock-adjustments/new'
     | '/stock-receipts/new'
   id:
@@ -493,6 +516,7 @@ export interface FileRouteTypes {
     | '/_dashboard/product-groups'
     | '/_dashboard/product-units'
     | '/_dashboard/promotions'
+    | '/_dashboard/purchase-orders'
     | '/_dashboard/reports'
     | '/_dashboard/retail-pos'
     | '/_dashboard/sales-orders'
@@ -514,6 +538,7 @@ export interface FileRouteTypes {
     | '/_dashboard/platform/ops'
     | '/_dashboard/platform/overview'
     | '/_dashboard/platform/users'
+    | '/_dashboard/purchase-orders/new'
     | '/_dashboard/stock-adjustments/new'
     | '/_dashboard/stock-receipts/new'
   fileRoutesById: FileRoutesById
@@ -659,6 +684,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardPromotionsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/_dashboard/purchase-orders': {
+      id: '/_dashboard/purchase-orders'
+      path: '/purchase-orders'
+      fullPath: '/purchase-orders'
+      preLoaderRoute: typeof DashboardPurchaseOrdersRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/_dashboard/reports': {
       id: '/_dashboard/reports'
       path: '/reports'
@@ -799,6 +831,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardPlatformUsersRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/_dashboard/purchase-orders/new': {
+      id: '/_dashboard/purchase-orders/new'
+      path: '/new'
+      fullPath: '/purchase-orders/new'
+      preLoaderRoute: typeof DashboardPurchaseOrdersNewRouteImport
+      parentRoute: typeof DashboardPurchaseOrdersRoute
+    }
     '/_dashboard/stock-adjustments/new': {
       id: '/_dashboard/stock-adjustments/new'
       path: '/new'
@@ -826,6 +865,20 @@ const LocaleRouteChildren: LocaleRouteChildren = {
 
 const LocaleRouteWithChildren =
   LocaleRoute._addFileChildren(LocaleRouteChildren)
+
+interface DashboardPurchaseOrdersRouteChildren {
+  DashboardPurchaseOrdersNewRoute: typeof DashboardPurchaseOrdersNewRoute
+}
+
+const DashboardPurchaseOrdersRouteChildren: DashboardPurchaseOrdersRouteChildren =
+  {
+    DashboardPurchaseOrdersNewRoute: DashboardPurchaseOrdersNewRoute,
+  }
+
+const DashboardPurchaseOrdersRouteWithChildren =
+  DashboardPurchaseOrdersRoute._addFileChildren(
+    DashboardPurchaseOrdersRouteChildren,
+  )
 
 interface DashboardStockAdjustmentsRouteChildren {
   DashboardStockAdjustmentsNewRoute: typeof DashboardStockAdjustmentsNewRoute
@@ -870,6 +923,7 @@ interface DashboardRouteChildren {
   DashboardProductGroupsRoute: typeof DashboardProductGroupsRoute
   DashboardProductUnitsRoute: typeof DashboardProductUnitsRoute
   DashboardPromotionsRoute: typeof DashboardPromotionsRoute
+  DashboardPurchaseOrdersRoute: typeof DashboardPurchaseOrdersRouteWithChildren
   DashboardReportsRoute: typeof DashboardReportsRoute
   DashboardRetailPosRoute: typeof DashboardRetailPosRoute
   DashboardSalesOrdersRoute: typeof DashboardSalesOrdersRoute
@@ -908,6 +962,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardProductGroupsRoute: DashboardProductGroupsRoute,
   DashboardProductUnitsRoute: DashboardProductUnitsRoute,
   DashboardPromotionsRoute: DashboardPromotionsRoute,
+  DashboardPurchaseOrdersRoute: DashboardPurchaseOrdersRouteWithChildren,
   DashboardReportsRoute: DashboardReportsRoute,
   DashboardRetailPosRoute: DashboardRetailPosRoute,
   DashboardSalesOrdersRoute: DashboardSalesOrdersRoute,

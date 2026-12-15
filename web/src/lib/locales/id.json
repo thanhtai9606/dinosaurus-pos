@@ -132,6 +132,7 @@
         "stock_movements": "Buku mutasi",
         "suppliers": "Supplier",
         "stock_receipts": "Penerimaan stok",
+        "purchase_orders": "PO supplier",
         "supplier_debts": "Hutang supplier",
         "customer_debts": "Piutang pelanggan",
         "retail_pos": "POS ritel",
@@ -1560,7 +1561,7 @@
         "filters": {
             "search_label": "Cari"
         },
-        "actions": { "add": "Tambah supplier" },
+        "actions": { "add": "Tambah supplier", "view_debts": "Lihat hutang supplier" },
         "fields": {
             "code": "Kode",
             "name": "Nama",
@@ -1630,7 +1631,9 @@
             "unit_sell_hint": "Jika > 0, memperbarui harga jual produk",
             "current_prices": "Saat ini: pokok {{cost}} · jual {{sell}}",
             "optional": "Kosongkan untuk tetap",
-            "line_total": "Subtotal baris"
+            "line_total": "Subtotal baris",
+            "expiry_date": "Kadaluarsa",
+            "expiry_date_hint": "Opsional — dicatat sebagai lot saat penerimaan selesai"
         },
         "status": {
             "draft": "Draf",
@@ -1692,6 +1695,52 @@
         "title": "Ekspor Excel",
         "success": "Unduhan dimulai",
         "failed": "Ekspor gagal"
+    },
+    "purchaseOrders": {
+        "title": "Purchase order supplier",
+        "actions": {
+            "create": "Buat PO",
+            "save_draft": "Simpan draf",
+            "confirm": "Konfirmasi",
+            "create_receipt": "Buat penerimaan"
+        },
+        "fields": {
+            "po_no": "No. PO",
+            "supplier": "Supplier",
+            "status": "Status",
+            "expected_at": "Perkiraan terima",
+            "estimated_total": "Estimasi total"
+        },
+        "status": {
+            "draft": "Draf",
+            "confirmed": "Dikonfirmasi",
+            "closed": "Selesai",
+            "cancelled": "Dibatalkan"
+        },
+        "form": {
+            "create_title": "PO baru",
+            "subtitle": "Pesan dulu — konfirmasi, lalu buat penerimaan saat barang tiba."
+        },
+        "messages": {
+            "created": "PO dibuat",
+            "create_failed": "Gagal membuat PO",
+            "create_denied": "Tidak punya izin membuat PO",
+            "confirmed": "PO dikonfirmasi",
+            "receipt_created": "Penerimaan draf dibuat ({{id}})"
+        }
+    },
+    "expiringStock": {
+        "title": "Stok mendekati kadaluarsa",
+        "description": "Lot menurut tanggal kadaluarsa (dari penerimaan yang diisi). Penjualan belum FEFO per lot.",
+        "within_days": "Dalam (hari)",
+        "empty": "Tidak ada lot dalam rentang ini",
+        "fields": {
+            "product": "Produk",
+            "warehouse": "Gudang",
+            "expiry_date": "Kadaluarsa",
+            "qty": "Stok",
+            "days_left": "Hari tersisa"
+        }
     },
     "inventory": {
         "title": "Ringkasan inventaris",

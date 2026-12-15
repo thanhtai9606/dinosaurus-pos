@@ -12,6 +12,8 @@ export type StockReceiptLine = {
     saleUnit: ProductSaleUnit
     unit_cost: number
     unit_sell_price?: number
+    /** YYYY-MM-DD — optional; used for expiry lot tracking on complete */
+    expiry_date?: string
 }
 
 export function stockReceiptLineKey(productId: string, unit: ProductSaleUnit) {
@@ -65,6 +67,7 @@ export function linesFromApiItems(items: StockReceiptItem[] | undefined): StockR
             saleUnit,
             unit_cost: it.unit_cost,
             unit_sell_price: it.unit_sell_price,
+            expiry_date: it.expiry_date ?? undefined,
         }
     })
 }
@@ -100,5 +103,15 @@ export function linesToApiItems(lines: StockReceiptLine[]): StockReceiptItem[] {
             unit_cost: l.unit_cost,
             unit_sell_price:
                 l.unit_sell_price !== undefined && l.unit_sell_price > 0 ? l.unit_sell_price : undefined,
+            expiry_date: l.expiry_date?.trim() || undefined,
         }))
+}
+
+export function linesToPurchaseOrderItems(lines: StockReceiptLine[]) {
+    return linesToApiItems(lines).map((l) => ({
+        product_id: l.product_id,
+        product_unit_id: l.product_unit_id,
+        quantity: l.quantity,
+        unit_cost: l.unit_cost,
+    }))
 }

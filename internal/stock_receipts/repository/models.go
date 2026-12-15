@@ -718,6 +718,50 @@ func (ns NullPromotionTargetType) Value() (driver.Value, error) {
 	return string(ns.PromotionTargetType), nil
 }
 
+type PurchaseOrderStatus string
+
+const (
+	PurchaseOrderStatusDraft     PurchaseOrderStatus = "draft"
+	PurchaseOrderStatusConfirmed PurchaseOrderStatus = "confirmed"
+	PurchaseOrderStatusClosed    PurchaseOrderStatus = "closed"
+	PurchaseOrderStatusCancelled PurchaseOrderStatus = "cancelled"
+)
+
+func (e *PurchaseOrderStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = PurchaseOrderStatus(s)
+	case string:
+		*e = PurchaseOrderStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for PurchaseOrderStatus: %T", src)
+	}
+	return nil
+}
+
+type NullPurchaseOrderStatus struct {
+	PurchaseOrderStatus PurchaseOrderStatus `json:"purchase_order_status"`
+	Valid               bool                `json:"valid"` // Valid is true if PurchaseOrderStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullPurchaseOrderStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.PurchaseOrderStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.PurchaseOrderStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullPurchaseOrderStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.PurchaseOrderStatus), nil
+}
+
 type ShiftStatus string
 
 const (
@@ -1506,6 +1550,33 @@ type PromotionTarget struct {
 	UpdatedAt   pgtype.Timestamptz  `json:"updated_at"`
 }
 
+type PurchaseOrder struct {
+	ID          uuid.UUID           `json:"id"`
+	TenantID    uuid.UUID           `json:"tenant_id"`
+	PoNo        string              `json:"po_no"`
+	SupplierID  pgtype.UUID         `json:"supplier_id"`
+	WarehouseID pgtype.UUID         `json:"warehouse_id"`
+	Status      PurchaseOrderStatus `json:"status"`
+	ExpectedAt  pgtype.Timestamptz  `json:"expected_at"`
+	Note        *string             `json:"note"`
+	CreatedBy   pgtype.UUID         `json:"created_by"`
+	CreatedAt   pgtype.Timestamptz  `json:"created_at"`
+	UpdatedAt   pgtype.Timestamptz  `json:"updated_at"`
+}
+
+type PurchaseOrderItem struct {
+	ID               uuid.UUID          `json:"id"`
+	PurchaseOrderID  uuid.UUID          `json:"purchase_order_id"`
+	ProductID        uuid.UUID          `json:"product_id"`
+	ProductUnitID    pgtype.UUID        `json:"product_unit_id"`
+	SaleUnitName     *string            `json:"sale_unit_name"`
+	FactorToBase     pgtype.Numeric     `json:"factor_to_base"`
+	QuantityOrdered  int32              `json:"quantity_ordered"`
+	QuantityReceived int32              `json:"quantity_received"`
+	UnitCost         pgtype.Numeric     `json:"unit_cost"`
+	CreatedAt        pgtype.Timestamptz `json:"created_at"`
+}
+
 type Setting struct {
 	Key         string           `json:"key"`
 	Value       string           `json:"value"`
@@ -1565,20 +1636,33 @@ type StockHistory struct {
 	WarehouseID   pgtype.UUID        `json:"warehouse_id"`
 }
 
+type StockLot struct {
+	ID                 uuid.UUID          `json:"id"`
+	TenantID           uuid.UUID          `json:"tenant_id"`
+	WarehouseID        uuid.UUID          `json:"warehouse_id"`
+	ProductID          uuid.UUID          `json:"product_id"`
+	ExpiryDate         pgtype.Date        `json:"expiry_date"`
+	QuantityOnHand     int32              `json:"quantity_on_hand"`
+	StockReceiptItemID pgtype.UUID        `json:"stock_receipt_item_id"`
+	CreatedAt          pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt          pgtype.Timestamptz `json:"updated_at"`
+}
+
 type StockReceipt struct {
-	ID          uuid.UUID               `json:"id"`
-	ReceiptNo   string                  `json:"receipt_no"`
-	SupplierID  pgtype.UUID             `json:"supplier_id"`
-	Status      StockReceiptStatus      `json:"status"`
-	ReceivedAt  pgtype.Timestamptz      `json:"received_at"`
-	Note        *string                 `json:"note"`
-	CreatedBy   pgtype.UUID             `json:"created_by"`
-	CreatedAt   pgtype.Timestamptz      `json:"created_at"`
-	UpdatedAt   pgtype.Timestamptz      `json:"updated_at"`
-	PaymentMode StockReceiptPaymentMode `json:"payment_mode"`
-	AmountPaid  pgtype.Numeric          `json:"amount_paid"`
-	TenantID    uuid.UUID               `json:"tenant_id"`
-	WarehouseID pgtype.UUID             `json:"warehouse_id"`
+	ID              uuid.UUID               `json:"id"`
+	ReceiptNo       string                  `json:"receipt_no"`
+	SupplierID      pgtype.UUID             `json:"supplier_id"`
+	Status          StockReceiptStatus      `json:"status"`
+	ReceivedAt      pgtype.Timestamptz      `json:"received_at"`
+	Note            *string                 `json:"note"`
+	CreatedBy       pgtype.UUID             `json:"created_by"`
+	CreatedAt       pgtype.Timestamptz      `json:"created_at"`
+	UpdatedAt       pgtype.Timestamptz      `json:"updated_at"`
+	PaymentMode     StockReceiptPaymentMode `json:"payment_mode"`
+	AmountPaid      pgtype.Numeric          `json:"amount_paid"`
+	TenantID        uuid.UUID               `json:"tenant_id"`
+	WarehouseID     pgtype.UUID             `json:"warehouse_id"`
+	PurchaseOrderID pgtype.UUID             `json:"purchase_order_id"`
 }
 
 type StockReceiptItem struct {
@@ -1593,6 +1677,7 @@ type StockReceiptItem struct {
 	ProductUnitID pgtype.UUID        `json:"product_unit_id"`
 	SaleUnitName  *string            `json:"sale_unit_name"`
 	FactorToBase  pgtype.Numeric     `json:"factor_to_base"`
+	ExpiryDate    pgtype.Date        `json:"expiry_date"`
 }
 
 type StockTake struct {

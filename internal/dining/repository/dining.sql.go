@@ -19,49 +19,9 @@ WHERE area_id = $1 AND status IN ('occupied', 'reserved')
 
 func (q *Queries) CountActiveDiningTablesInArea(ctx context.Context, areaID uuid.UUID) (int32, error) {
 	row := q.db.QueryRow(ctx, countActiveDiningTablesInArea, areaID)
-	var count int32
-	err := row.Scan(&count)
-	return count, err
-}
-
-const deleteDiningArea = `-- name: DeleteDiningArea :exec
-DELETE FROM dining_areas WHERE id = $1
-`
-
-func (q *Queries) DeleteDiningArea(ctx context.Context, id uuid.UUID) error {
-	_, err := q.db.Exec(ctx, deleteDiningArea, id)
-	return err
-}
-
-const getDiningAreaByID = `-- name: GetDiningAreaByID :one
-SELECT id, tenant_id, name, sort_order, created_at, updated_at FROM dining_areas WHERE id = $1
-`
-
-func (q *Queries) GetDiningAreaByID(ctx context.Context, id uuid.UUID) (DiningArea, error) {
-	row := q.db.QueryRow(ctx, getDiningAreaByID, id)
-	var i DiningArea
-	err := row.Scan(&i.ID, &i.TenantID, &i.Name, &i.SortOrder, &i.CreatedAt, &i.UpdatedAt)
-	return i, err
-}
-
-const updateDiningArea = `-- name: UpdateDiningArea :one
-UPDATE dining_areas
-SET name = $2, sort_order = $3, updated_at = NOW()
-WHERE id = $1
-RETURNING id, tenant_id, name, sort_order, created_at, updated_at
-`
-
-type UpdateDiningAreaParams struct {
-	ID        uuid.UUID `json:"id"`
-	Name      string    `json:"name"`
-	SortOrder int32     `json:"sort_order"`
-}
-
-func (q *Queries) UpdateDiningArea(ctx context.Context, arg UpdateDiningAreaParams) (DiningArea, error) {
-	row := q.db.QueryRow(ctx, updateDiningArea, arg.ID, arg.Name, arg.SortOrder)
-	var i DiningArea
-	err := row.Scan(&i.ID, &i.TenantID, &i.Name, &i.SortOrder, &i.CreatedAt, &i.UpdatedAt)
-	return i, err
+	var column_1 int32
+	err := row.Scan(&column_1)
+	return column_1, err
 }
 
 const createDiningArea = `-- name: CreateDiningArea :one
@@ -117,6 +77,42 @@ func (q *Queries) CreateDiningTable(ctx context.Context, arg CreateDiningTablePa
 		&i.Name,
 		&i.Capacity,
 		&i.Status,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const deleteDiningArea = `-- name: DeleteDiningArea :exec
+DELETE FROM dining_areas WHERE id = $1
+`
+
+func (q *Queries) DeleteDiningArea(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, deleteDiningArea, id)
+	return err
+}
+
+const deleteDiningTable = `-- name: DeleteDiningTable :exec
+DELETE FROM dining_tables WHERE id = $1
+`
+
+func (q *Queries) DeleteDiningTable(ctx context.Context, id uuid.UUID) error {
+	_, err := q.db.Exec(ctx, deleteDiningTable, id)
+	return err
+}
+
+const getDiningAreaByID = `-- name: GetDiningAreaByID :one
+SELECT id, tenant_id, name, sort_order, created_at, updated_at FROM dining_areas WHERE id = $1
+`
+
+func (q *Queries) GetDiningAreaByID(ctx context.Context, id uuid.UUID) (DiningArea, error) {
+	row := q.db.QueryRow(ctx, getDiningAreaByID, id)
+	var i DiningArea
+	err := row.Scan(
+		&i.ID,
+		&i.TenantID,
+		&i.Name,
+		&i.SortOrder,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -223,13 +219,45 @@ func (q *Queries) ListDiningTables(ctx context.Context) ([]ListDiningTablesRow, 
 	return items, nil
 }
 
-const deleteDiningTable = `-- name: DeleteDiningTable :exec
-DELETE FROM dining_tables WHERE id = $1
+const setDiningTableStatusByID = `-- name: SetDiningTableStatusByID :exec
+UPDATE dining_tables SET status = $2, updated_at = NOW() WHERE id = $1
 `
 
-func (q *Queries) DeleteDiningTable(ctx context.Context, id uuid.UUID) error {
-	_, err := q.db.Exec(ctx, deleteDiningTable, id)
+type SetDiningTableStatusByIDParams struct {
+	ID     uuid.UUID         `json:"id"`
+	Status DiningTableStatus `json:"status"`
+}
+
+func (q *Queries) SetDiningTableStatusByID(ctx context.Context, arg SetDiningTableStatusByIDParams) error {
+	_, err := q.db.Exec(ctx, setDiningTableStatusByID, arg.ID, arg.Status)
 	return err
+}
+
+const updateDiningArea = `-- name: UpdateDiningArea :one
+UPDATE dining_areas
+SET name = $2, sort_order = $3, updated_at = NOW()
+WHERE id = $1
+RETURNING id, tenant_id, name, sort_order, created_at, updated_at
+`
+
+type UpdateDiningAreaParams struct {
+	ID        uuid.UUID `json:"id"`
+	Name      string    `json:"name"`
+	SortOrder int32     `json:"sort_order"`
+}
+
+func (q *Queries) UpdateDiningArea(ctx context.Context, arg UpdateDiningAreaParams) (DiningArea, error) {
+	row := q.db.QueryRow(ctx, updateDiningArea, arg.ID, arg.Name, arg.SortOrder)
+	var i DiningArea
+	err := row.Scan(
+		&i.ID,
+		&i.TenantID,
+		&i.Name,
+		&i.SortOrder,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
 }
 
 const updateDiningTable = `-- name: UpdateDiningTable :one
@@ -247,7 +275,12 @@ type UpdateDiningTableParams struct {
 }
 
 func (q *Queries) UpdateDiningTable(ctx context.Context, arg UpdateDiningTableParams) (DiningTable, error) {
-	row := q.db.QueryRow(ctx, updateDiningTable, arg.ID, arg.AreaID, arg.Name, arg.Capacity)
+	row := q.db.QueryRow(ctx, updateDiningTable,
+		arg.ID,
+		arg.AreaID,
+		arg.Name,
+		arg.Capacity,
+	)
 	var i DiningTable
 	err := row.Scan(
 		&i.ID,
@@ -260,20 +293,6 @@ func (q *Queries) UpdateDiningTable(ctx context.Context, arg UpdateDiningTablePa
 		&i.UpdatedAt,
 	)
 	return i, err
-}
-
-const setDiningTableStatusByID = `-- name: SetDiningTableStatusByID :exec
-UPDATE dining_tables SET status = $2, updated_at = NOW() WHERE id = $1
-`
-
-type SetDiningTableStatusByIDParams struct {
-	ID     uuid.UUID         `json:"id"`
-	Status DiningTableStatus `json:"status"`
-}
-
-func (q *Queries) SetDiningTableStatusByID(ctx context.Context, arg SetDiningTableStatusByIDParams) error {
-	_, err := q.db.Exec(ctx, setDiningTableStatusByID, arg.ID, arg.Status)
-	return err
 }
 
 const updateDiningTableStatus = `-- name: UpdateDiningTableStatus :one

@@ -149,6 +149,15 @@ export function useStockReceiptDraft({ open, receiptId, detail, readOnly, t }: O
         setLines((prev) => prev.filter((l) => stockReceiptLineKey(l.product.id!, l.saleUnit) !== lineKey))
     }, [])
 
+    const setExpiryDate = useCallback((lineKey: string, expiry_date: string | undefined) => {
+        setLines((prev) =>
+            prev.map((l) => {
+                const key = stockReceiptLineKey(l.product.id!, l.saleUnit)
+                return key === lineKey ? { ...l, expiry_date: expiry_date || undefined } : l
+            }),
+        )
+    }, [])
+
     return {
         lines,
         setLines,
@@ -164,5 +173,6 @@ export function useStockReceiptDraft({ open, receiptId, detail, readOnly, t }: O
         setUnitSell,
         changeSaleUnit,
         removeLine,
+        setExpiryDate,
     }
 }

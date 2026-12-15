@@ -17,7 +17,9 @@ import { Button } from '@/components/ui/button'
 import { SuppliersFilters } from '@/components/suppliers/SuppliersFilters'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Plus, Pencil, Trash2 } from 'lucide-react'
+import { Plus, Pencil, Trash2, HandCoins } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { primeSupplierDebtsFilter } from '@/stores/supplier-debts-list'
 
 export const Route = createFileRoute('/_dashboard/suppliers')({
     component: SuppliersPage,
@@ -90,6 +92,16 @@ function SuppliersPage() {
                                     <TableCell className="font-medium">{s.name}</TableCell>
                                     <TableCell>{s.phone || '—'}</TableCell>
                                     <TableCell className="text-right space-x-2">
+                                        {s.id && (
+                                            <Button variant="ghost" size="icon" asChild title={t('suppliers.actions.view_debts')}>
+                                                <Link
+                                                    to="/supplier-debts"
+                                                    onClick={() => primeSupplierDebtsFilter(s.id!)}
+                                                >
+                                                    <HandCoins className="h-4 w-4" />
+                                                </Link>
+                                            </Button>
+                                        )}
                                         <Button
                                             variant="ghost"
                                             size="icon"

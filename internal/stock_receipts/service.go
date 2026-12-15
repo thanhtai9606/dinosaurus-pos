@@ -17,6 +17,8 @@ import (
 	wh_repo "dinosaurus-pos/internal/warehouse/repository"
 	"dinosaurus-pos/internal/supplier_debts"
 	sd_repo "dinosaurus-pos/internal/supplier_debts/repository"
+	po_repo "dinosaurus-pos/internal/purchase_orders/repository"
+	lots_repo "dinosaurus-pos/internal/stock_lots/repository"
 	sr_repo "dinosaurus-pos/internal/stock_receipts/repository"
 	"dinosaurus-pos/pkg/logger"
 
@@ -36,14 +38,16 @@ type IStockReceiptService interface {
 }
 
 type StockReceiptService struct {
-	repo   sr_repo.Querier
-	store  store.Store
-	log    logger.ILogger
-	events notifications.EventPublisher
+	repo     sr_repo.Querier
+	poRepo   po_repo.Querier
+	lotsRepo lots_repo.Querier
+	store    store.Store
+	log      logger.ILogger
+	events   notifications.EventPublisher
 }
 
-func NewStockReceiptService(repo sr_repo.Querier, st store.Store, log logger.ILogger, events notifications.EventPublisher) IStockReceiptService {
-	return &StockReceiptService{repo: repo, store: st, log: log, events: events}
+func NewStockReceiptService(repo sr_repo.Querier, poRepo po_repo.Querier, lotsRepo lots_repo.Querier, st store.Store, log logger.ILogger, events notifications.EventPublisher) IStockReceiptService {
+	return &StockReceiptService{repo: repo, poRepo: poRepo, lotsRepo: lotsRepo, store: st, log: log, events: events}
 }
 
 func (s *StockReceiptService) Create(ctx context.Context, req CreateStockReceiptRequest) (*StockReceiptResponse, error) {
@@ -95,13 +99,18 @@ func (s *StockReceiptService) Create(ctx context.Context, req CreateStockReceipt
 			warehouseID = pgtype.UUID{Bytes: dw.ID, Valid: true}
 		}
 
+		poID := pgtype.UUID{}
+		if req.PurchaseOrderID != nil {
+			poID = pgtype.UUID{Bytes: *req.PurchaseOrderID, Valid: true}
+		}
 		receipt, err = qtx.CreateStockReceipt(ctx, sr_repo.CreateStockReceiptParams{
-			ReceiptNo:   receiptNo,
-			SupplierID:  supplierID,
-			ReceivedAt:  pgtype.Timestamptz{Time: receivedAt, Valid: true},
-			Note:        req.Note,
-			CreatedBy:   createdBy,
-			WarehouseID: warehouseID,
+			ReceiptNo:       receiptNo,
+			SupplierID:      supplierID,
+			ReceivedAt:      pgtype.Timestamptz{Time: receivedAt, Valid: true},
+			Note:            req.Note,
+			CreatedBy:       createdBy,
+			WarehouseID:     warehouseID,
+			PurchaseOrderID: poID,
 		})
 		if err != nil {
 			return err
@@ -294,8 +303,11 @@ func (s *StockReceiptService) Complete(ctx context.Context, id uuid.UUID) (*Stoc
 
 	err = s.store.ExecTx(ctx, func(tx pgx.Tx) error {
 		qtx := sr_repo.New(tx)
+		qPo := po_repo.New(tx)
+		qLots := lots_repo.New(tx)
 		prd := products_repo.New(tx)
 		wh := wh_repo.New(tx)
+		tid, tidOk := tenant.IDFromContext(ctx)
 
 		warehouseID := uuid.UUID(receipt.WarehouseID.Bytes)
 		if !receipt.WarehouseID.Valid {
@@ -361,6 +373,38 @@ func (s *StockReceiptService) Complete(ctx context.Context, id uuid.UUID) (*Stoc
 				}
 			}
 
+			if line.ExpiryDate.Valid && tidOk {
+				_, err := qLots.UpsertStockLot(ctx, lots_repo.UpsertStockLotParams{
+					TenantID:           tid,
+					WarehouseID:        warehouseID,
+					ProductID:          line.ProductID,
+					ExpiryDate:         line.ExpiryDate,
+					QuantityOnHand:     baseQty,
+					StockReceiptItemID: pgtype.UUID{Bytes: line.ID, Valid: true},
+				})
+				if err != nil {
+					return err
+				}
+			}
+
+			if receipt.PurchaseOrderID.Valid {
+				poItem, err := qPo.GetPurchaseOrderItemForProduct(ctx, po_repo.GetPurchaseOrderItemForProductParams{
+					PurchaseOrderID: uuid.UUID(receipt.PurchaseOrderID.Bytes),
+					ProductID:       line.ProductID,
+				})
+				if err == nil {
+					if err := qPo.AddPurchaseOrderItemReceived(ctx, po_repo.AddPurchaseOrderItemReceivedParams{
+						ID:               poItem.ID,
+						QuantityReceived: line.Quantity,
+					}); err != nil {
+						return err
+					}
+				}
+			}
+		}
+
+		if receipt.PurchaseOrderID.Valid {
+			_ = qPo.RefreshPurchaseOrderStatus(ctx, uuid.UUID(receipt.PurchaseOrderID.Bytes))
 		}
 
 		_, err = qtx.SetStockReceiptStatus(ctx, sr_repo.SetStockReceiptStatusParams{
@@ -530,6 +574,14 @@ func insertReceiptItems(ctx context.Context, q *sr_repo.Queries, qPrd *products_
 				return err
 			}
 		}
+		var expiry pgtype.Date
+		if it.ExpiryDate != nil && *it.ExpiryDate != "" {
+			t, parseErr := time.Parse("2006-01-02", *it.ExpiryDate)
+			if parseErr != nil {
+				return fmt.Errorf("%w: invalid expiry_date", common.ErrInvalidInput)
+			}
+			expiry = pgtype.Date{Time: t, Valid: true}
+		}
 		_, err = q.InsertStockReceiptItem(ctx, sr_repo.InsertStockReceiptItemParams{
 			ReceiptID:     receiptID,
 			ProductID:     it.ProductID,
@@ -539,6 +591,7 @@ func insertReceiptItems(ctx context.Context, q *sr_repo.Queries, qPrd *products_
 			ProductUnitID: unitID,
 			SaleUnitName:  &unitName,
 			FactorToBase:  factorNum,
+			ExpiryDate:    expiry,
 		})
 		if err != nil {
 			return err
@@ -579,6 +632,11 @@ func mapReceiptDetail(r sr_repo.StockReceipt, items []sr_repo.ListStockReceiptIt
 			uid := uuid.UUID(it.ProductUnitID.Bytes)
 			unitID = &uid
 		}
+		var expiryPtr *string
+		if it.ExpiryDate.Valid {
+			s := it.ExpiryDate.Time.Format("2006-01-02")
+			expiryPtr = &s
+		}
 		itemResp := StockReceiptItemResponse{
 			ID:               it.ID,
 			ProductID:        it.ProductID,
@@ -592,6 +650,7 @@ func mapReceiptDetail(r sr_repo.StockReceipt, items []sr_repo.ListStockReceiptIt
 			UnitCost:         numericToFloat(it.UnitCost),
 			UnitSellPrice:    sellPtr,
 			LineTotal:        numericToFloat(it.LineTotal),
+			ExpiryDate:       expiryPtr,
 			ProductCostPrice: numericToFloat(it.ProductCostPrice),
 			ProductSellPrice: float64(it.ProductSellPrice),
 		}

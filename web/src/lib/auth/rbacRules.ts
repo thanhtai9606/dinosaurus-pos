@@ -516,6 +516,42 @@ export const RBAC_RULES: Record<string, string[]> = {
     "DELETE /suppliers/{id}": [
         "admin"
     ],
+    "GET /purchase-orders": [
+        "admin",
+        "manager"
+    ],
+    "POST /purchase-orders": [
+        "admin",
+        "manager"
+    ],
+    "GET /purchase-orders/{id}": [
+        "admin",
+        "manager"
+    ],
+    "PUT /purchase-orders/{id}": [
+        "admin",
+        "manager"
+    ],
+    "POST /purchase-orders/{id}/confirm": [
+        "admin",
+        "manager"
+    ],
+    "POST /purchase-orders/{id}/cancel": [
+        "admin",
+        "manager"
+    ],
+    "DELETE /purchase-orders/{id}": [
+        "admin",
+        "manager"
+    ],
+    "POST /purchase-orders/{id}/create-receipt": [
+        "admin",
+        "manager"
+    ],
+    "GET /reports/expiring-stock": [
+        "admin",
+        "manager"
+    ],
     "GET /stock-receipts": [
         "admin",
         "manager"

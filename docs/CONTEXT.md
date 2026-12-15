@@ -25,6 +25,7 @@ Remote hiện tại: GitLab `devops/dinosaurus-pos` (fork/tùy biến từ POS-k
 | Khách | `customers.code` | `CUS-######` | Tìm trong list customers `search` |
 | Sản phẩm | `products.code` | `P-######` | Khác SKU/barcode bán lẻ; tìm trong list products |
 | Phiếu nhập | `stock_receipts.receipt_no` | `GR-YYYYMMDD-###` | Đã có từ trước |
+| Đơn đặt NCC | `purchase_orders.po_no` | `PO-YYYYMMDD-###` | migration `000020` |
 | NCC | `suppliers.code` | tùy nhập | Đã có từ trước |
 
 Schema mã nghiệp vụ (`order_no`, `customers.code`, `products.code`) nằm trong baseline — không cần migration riêng sau khi reset.
@@ -89,6 +90,14 @@ Draft dòng: `useStockReceiptDraft`, lookup chung `web/src/lib/retail-pos/lookup
 **BE:** `applyReceiptPayment` trong `internal/stock_receipts/service.go`; khi **`Complete`**, nếu `total - amount_paid > 0` → tạo **một** `supplier_debts` gắn `stock_receipt_id` (`internal/supplier_debts/integrate.go`).
 
 **Kho (đa kho):** migration `000013_warehouses_stock_ops` — `warehouses`, `warehouse_stock` (nguồn tồn theo kho); `products.stock` = tổng các kho. Nhập/bán/điều chỉnh/chuyển/kiểm kê ghi `stock_history.warehouse_id`. Helper: `internal/inventory/stockmovement.go` (`ApplyWarehouseDelta`). API: `/warehouses`, `/stock-adjustments`, `/stock-transfers`, `/stock-takes`, `/stock-movements`. FE menu **Kho hàng** (`useNavigationMenu`). Seed kho `MAIN` khi tạo tenant.
+
+**HSD (MVP):** cột `stock_receipt_items.expiry_date` (tuỳ chọn). Khi **Complete** phiếu nhập, nếu dòng có HSD → upsert `stock_lots` (theo tenant + kho + SP + ngày HSD). Báo cáo `GET /reports/expiring-stock?days=30`; widget trên `/inventory`. **Chưa** trừ lot FEFO khi bán.
+
+### Đơn đặt hàng NCC (purchase orders)
+
+- Migration `000020_purchase_orders_expiry`: `purchase_orders` / `purchase_order_items`; `stock_receipts.purchase_order_id`.
+- API: `internal/purchase_orders` — CRUD nháp, confirm/cancel, `POST /purchase-orders/:id/create-receipt` (phiếu nhập draft còn SL).
+- FE: `/purchase-orders`, `/purchase-orders/new`, menu `purchase_orders` (manager+). Luồng: tạo PO → xác nhận → tạo phiếu nhập → nhập kho như thường (có thể ghi HSD từng dòng).
 
 ---
 
@@ -191,7 +200,7 @@ sqlc: query debt nằm trong `internal/*/sql/` và repository `*.sql.go`; nếu 
 ## Commit gần đây (tham chiếu)
 
 - Migration `000017` — F&B (`dining_*`, `kitchen_status`), e-invoice (`e_invoices`), SMS thật, export Excel công nợ, trả NCC ↔ `cash_transactions`, offline queue POS `/order`.
-- **Menu RBAC** — setting `menu_role_access` + `GET/PUT /settings/menu-access`; tab Cài đặt → Phân quyền & menu; sidebar + chặn deep-link theo override tenant.
+- **Menu RBAC** — setting `menu_role_access` + `GET/PUT /settings/menu-access`; tab Cài đặt → Phân quyền & menu; sidebar + chặn deep-link theo override tenant. Override **mảng rỗng** = ẩn mục với mọi role tenant. Tenant mới vertical `retail_fmcg` / `electronics` / `fashion` → seed ẩn POS F&B (`sales_pos`, `dining_tables`, `kitchen`). Sidebar có **Giao dịch** (`/transactions`).
 - `c6a4a45` — Debt ledgers MVP + stock receipt `payment_mode` / `amount_paid` + trang công nợ + luồng tạo phiếu nhập mới.
 - Trước đó: stock receipts UX (modal rộng, bulk, delete API, barcode dòng).
 

@@ -31,6 +31,7 @@ var menuCatalog = []MenuCatalogEntry{
 	{Key: "retail_pos", Path: "/retail-pos", LabelKey: "sidebar.retail_pos", SectionKey: "sidebar.sales", DefaultRoles: []string{"admin", "manager", "cashier"}},
 	{Key: "sales_returns", Path: "/sales-returns", LabelKey: "sidebar.sales_returns", SectionKey: "sidebar.sales", DefaultRoles: []string{"admin", "manager", "cashier"}},
 	{Key: "sales_orders", Path: "/sales-orders", LabelKey: "sidebar.sales_orders", SectionKey: "sidebar.sales", DefaultRoles: []string{"admin", "manager", "cashier"}},
+	{Key: "transactions", Path: "/transactions", LabelKey: "sidebar.transactions", SectionKey: "sidebar.sales", DefaultRoles: []string{"admin", "manager", "cashier"}},
 	{Key: "dining_tables", Path: "/dining-tables", LabelKey: "sidebar.dining_tables", SectionKey: "sidebar.sales", DefaultRoles: []string{"admin", "manager", "cashier"}},
 	{Key: "kitchen", Path: "/kitchen", LabelKey: "sidebar.kitchen", SectionKey: "sidebar.sales", DefaultRoles: []string{"admin", "manager", "cashier"}},
 	{Key: "products", Path: "/product", LabelKey: "sidebar.products", SectionKey: "sidebar.products_menu", DefaultRoles: []string{"admin", "manager", "cashier"}},
@@ -39,6 +40,7 @@ var menuCatalog = []MenuCatalogEntry{
 	{Key: "price_lists", Path: "/price-lists", LabelKey: "sidebar.price_lists", SectionKey: "sidebar.products_menu", DefaultRoles: []string{"admin", "manager"}},
 	{Key: "inventory", Path: "/inventory", LabelKey: "sidebar.inventory", SectionKey: "sidebar.inventory_menu", DefaultRoles: []string{"admin", "manager"}},
 	{Key: "warehouses", Path: "/warehouses", LabelKey: "sidebar.warehouses", SectionKey: "sidebar.inventory_menu", DefaultRoles: []string{"admin", "manager"}},
+	{Key: "purchase_orders", Path: "/purchase-orders", LabelKey: "sidebar.purchase_orders", SectionKey: "sidebar.inventory_menu", DefaultRoles: []string{"admin", "manager"}},
 	{Key: "stock_receipts", Path: "/stock-receipts", LabelKey: "sidebar.stock_receipts", SectionKey: "sidebar.inventory_menu", DefaultRoles: []string{"admin", "manager"}},
 	{Key: "stock_transfers", Path: "/stock-transfers", LabelKey: "sidebar.stock_transfers", SectionKey: "sidebar.inventory_menu", DefaultRoles: []string{"admin", "manager"}},
 	{Key: "stock_adjustments", Path: "/stock-adjustments", LabelKey: "sidebar.stock_adjustments", SectionKey: "sidebar.inventory_menu", DefaultRoles: []string{"admin", "manager"}},
@@ -124,9 +126,7 @@ func (s *SettingsService) UpdateMenuRoleAccess(ctx context.Context, req UpdateMe
 				}
 			}
 		}
-		if len(clean) > 0 {
-			normalized[key] = clean
-		}
+		normalized[key] = clean
 	}
 	raw, err := json.Marshal(normalized)
 	if err != nil {
@@ -169,7 +169,7 @@ var (
 
 func EffectiveMenuRoles(key string, overrides map[string][]string) []string {
 	defaults := menuDefaultsMap()
-	if roles, ok := overrides[key]; ok && len(roles) > 0 {
+	if roles, ok := overrides[key]; ok {
 		return roles
 	}
 	return defaults[key]

@@ -193,6 +193,7 @@ export function StockReceiptEditorDialog({
                             onChangeSaleUnit={draft.changeSaleUnit}
                             onSetUnitCost={draft.setUnitCost}
                             onSetUnitSell={draft.setUnitSell}
+                            onSetExpiryDate={readOnly ? undefined : draft.setExpiryDate}
                             onRemove={draft.removeLine}
                         />
 

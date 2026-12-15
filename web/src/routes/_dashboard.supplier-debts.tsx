@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useState, useEffect, useMemo } from 'react'
-import { useServerListState } from '@/hooks/use-server-list-state'
-import { LIST_SCOPES } from '@/stores/list-scopes'
+import { useSupplierDebtsListStore } from '@/stores/supplier-debts-list'
 import { useTranslation } from 'react-i18next'
 import {
     supplierDebtsListQueryOptions,
@@ -36,12 +35,9 @@ export const Route = createFileRoute('/_dashboard/supplier-debts')({
 function SupplierDebtsPage() {
     const { t } = useTranslation()
     const formatMoney = useFormatMoney()
-    const { page, limit, onPageChange, onLimitChange, resetPage } = useServerListState({
-        scope: LIST_SCOPES.supplierDebts,
-        limit: 15,
-    })
-    const [supplierId, setSupplierId] = useState<string | undefined>()
-    const [status, setStatus] = useState<DebtStatus | undefined>()
+    const { page, limit, filters, setFilter, onPageChange, onLimitChange, resetPage } = useSupplierDebtsListStore()
+    const supplierId = filters.supplierId
+    const status = filters.status
 
     useEffect(() => {
         resetPage()
@@ -118,7 +114,7 @@ function SupplierDebtsPage() {
                     <div className="flex flex-wrap gap-3">
                         <Select
                             value={supplierId || 'all'}
-                            onValueChange={(v) => setSupplierId(v === 'all' ? undefined : v)}
+                            onValueChange={(v) => setFilter('supplierId', v === 'all' ? undefined : v)}
                         >
                             <SelectTrigger className="w-[220px]">
                                 <SelectValue placeholder={t('supplierDebts.filters.supplier')} />
@@ -134,7 +130,7 @@ function SupplierDebtsPage() {
                         </Select>
                         <Select
                             value={statusFilter}
-                            onValueChange={(v) => setStatus(v === 'all' ? undefined : (v as DebtStatus))}
+                            onValueChange={(v) => setFilter('status', v === 'all' ? undefined : (v as DebtStatus))}
                         >
                             <SelectTrigger className="w-[180px]">
                                 <SelectValue placeholder={t('debts.filters.status')} />

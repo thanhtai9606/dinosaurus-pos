@@ -186,6 +186,13 @@ export function useNavigationMenu(userRole?: string) {
                     allowedRoles: cashierRoles,
                 },
                 {
+                    label: t('sidebar.transactions'),
+                    icon: HandCoins,
+                    to: '/transactions',
+                    menuKey: 'transactions',
+                    allowedRoles: cashierRoles,
+                },
+                {
                     label: t('sidebar.sales_orders'),
                     icon: Receipt,
                     to: '/sales-orders',
@@ -252,6 +259,7 @@ export function useNavigationMenu(userRole?: string) {
             children: [
                 { label: t('sidebar.inventory'), icon: Warehouse, to: '/inventory', menuKey: 'inventory', allowedRoles: managerRoles },
                 { label: t('sidebar.warehouses'), icon: Warehouse, to: '/warehouses', menuKey: 'warehouses', allowedRoles: managerRoles },
+                { label: t('sidebar.purchase_orders'), icon: ClipboardList, to: '/purchase-orders', menuKey: 'purchase_orders', allowedRoles: managerRoles },
                 { label: t('sidebar.stock_receipts'), icon: ClipboardList, to: '/stock-receipts', menuKey: 'stock_receipts', allowedRoles: managerRoles },
                 { label: t('sidebar.stock_transfers'), icon: Warehouse, to: '/stock-transfers', menuKey: 'stock_transfers', allowedRoles: managerRoles },
                 { label: t('sidebar.stock_adjustments'), icon: Warehouse, to: '/stock-adjustments', menuKey: 'stock_adjustments', allowedRoles: managerRoles },

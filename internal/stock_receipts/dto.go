@@ -13,11 +13,13 @@ type ReceiptItemInput struct {
 	Quantity      int32      `json:"quantity" validate:"required,gt=0"`
 	UnitCost      float64    `json:"unit_cost" validate:"gte=0"`
 	UnitSellPrice *float64   `json:"unit_sell_price" validate:"omitempty,gte=0"`
+	ExpiryDate    *string    `json:"expiry_date,omitempty" validate:"omitempty"` // YYYY-MM-DD
 }
 
 type CreateStockReceiptRequest struct {
-	WarehouseID *uuid.UUID        `json:"warehouse_id" validate:"omitempty"`
-	SupplierID *uuid.UUID         `json:"supplier_id" validate:"omitempty"`
+	WarehouseID     *uuid.UUID        `json:"warehouse_id" validate:"omitempty"`
+	PurchaseOrderID *uuid.UUID        `json:"purchase_order_id" validate:"omitempty"`
+	SupplierID      *uuid.UUID        `json:"supplier_id" validate:"omitempty"`
 	ReceivedAt *time.Time         `json:"received_at" validate:"omitempty"`
 	Note       *string            `json:"note" validate:"omitempty,max=500"`
 	PaymentMode *string           `json:"payment_mode" validate:"omitempty,oneof=cash credit"`
@@ -55,6 +57,7 @@ type StockReceiptItemResponse struct {
 	UnitCost           float64   `json:"unit_cost"`
 	UnitSellPrice      *float64  `json:"unit_sell_price,omitempty"`
 	LineTotal          float64   `json:"line_total"`
+	ExpiryDate         *string   `json:"expiry_date,omitempty"`
 	ProductCostPrice   float64   `json:"product_cost_price,omitempty"`
 	ProductSellPrice   float64   `json:"product_sell_price,omitempty"`
 }

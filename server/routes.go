@@ -132,6 +132,7 @@ func SetupRoutes(app *App, container *AppContainer) {
 	api.Get("/reports/profit-summary", authMiddleware, container.ReportHandler.GetProfitSummaryHandler)
 	api.Get("/reports/profit-products", authMiddleware, container.ReportHandler.GetProductProfitReportsHandler)
 	api.Get("/reports/low-stock", authMiddleware, container.ReportHandler.GetLowStockProductsHandler)
+	api.Get("/reports/expiring-stock", authMiddleware, middleware.RoleMiddleware(middleware.UserRoleManager), container.StockLotsHandler.ListExpiringHandler)
 	api.Get("/reports/promotions", authMiddleware, container.ReportHandler.GetPromotionPerformanceHandler)
 	api.Get("/reports/shift-summary", authMiddleware, container.ReportHandler.GetShiftSummaryHandler)
 
@@ -260,6 +261,18 @@ func SetupRoutes(app *App, container *AppContainer) {
 		customerDebtGroup.Get("/:id", container.CustomerDebtHandler.GetHandler)
 		customerDebtGroup.Post("/:id/payments", container.CustomerDebtHandler.PaymentHandler)
 		customerDebtGroup.Post("/:id/void", container.CustomerDebtHandler.VoidHandler)
+	}
+
+	purchaseOrderGroup := api.Group("/purchase-orders", authMiddleware, middleware.RoleMiddleware(middleware.UserRoleManager))
+	{
+		purchaseOrderGroup.Get("/", container.PurchaseOrderHandler.ListHandler)
+		purchaseOrderGroup.Post("/", container.PurchaseOrderHandler.CreateHandler)
+		purchaseOrderGroup.Get("/:id", container.PurchaseOrderHandler.GetHandler)
+		purchaseOrderGroup.Put("/:id", container.PurchaseOrderHandler.UpdateHandler)
+		purchaseOrderGroup.Post("/:id/confirm", container.PurchaseOrderHandler.ConfirmHandler)
+		purchaseOrderGroup.Post("/:id/cancel", container.PurchaseOrderHandler.CancelHandler)
+		purchaseOrderGroup.Delete("/:id", container.PurchaseOrderHandler.DeleteHandler)
+		purchaseOrderGroup.Post("/:id/create-receipt", container.PurchaseOrderHandler.CreateReceiptHandler)
 	}
 
 	stockReceiptGroup := api.Group("/stock-receipts", authMiddleware, middleware.RoleMiddleware(middleware.UserRoleManager))

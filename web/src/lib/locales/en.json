@@ -130,6 +130,7 @@
         "stock_movements": "Stock ledger",
         "suppliers": "Suppliers",
         "stock_receipts": "Goods receipt",
+        "purchase_orders": "Purchase orders",
         "supplier_debts": "Supplier debts",
         "customer_debts": "Customer debts",
         "retail_pos": "Retail POS",
@@ -1572,7 +1573,7 @@
         "filters": {
             "search_label": "Search"
         },
-        "actions": { "add": "Add supplier" },
+        "actions": { "add": "Add supplier", "view_debts": "View supplier debts" },
         "fields": {
             "code": "Code",
             "name": "Name",
@@ -1642,7 +1643,9 @@
             "unit_sell_hint": "If > 0, updates POS sell price on complete",
             "current_prices": "Current: cost {{cost}} · sell {{sell}}",
             "optional": "Leave empty to keep sell price",
-            "line_total": "Line total"
+            "line_total": "Line total",
+            "expiry_date": "Expiry",
+            "expiry_date_hint": "Optional — tracked as a lot when the receipt is completed"
         },
         "status": {
             "draft": "Draft",
@@ -1704,6 +1707,52 @@
         "title": "Export to Excel",
         "success": "Download started",
         "failed": "Export failed"
+    },
+    "purchaseOrders": {
+        "title": "Supplier purchase orders",
+        "actions": {
+            "create": "New PO",
+            "save_draft": "Save draft",
+            "confirm": "Confirm",
+            "create_receipt": "Create receipt"
+        },
+        "fields": {
+            "po_no": "PO number",
+            "supplier": "Supplier",
+            "status": "Status",
+            "expected_at": "Expected delivery",
+            "estimated_total": "Estimated total"
+        },
+        "status": {
+            "draft": "Draft",
+            "confirmed": "Confirmed",
+            "closed": "Closed",
+            "cancelled": "Cancelled"
+        },
+        "form": {
+            "create_title": "New purchase order",
+            "subtitle": "Order first — confirm, then create a goods receipt when stock arrives."
+        },
+        "messages": {
+            "created": "Purchase order created",
+            "create_failed": "Could not create purchase order",
+            "create_denied": "You cannot create purchase orders",
+            "confirmed": "Purchase order confirmed",
+            "receipt_created": "Draft receipt created ({{id}})"
+        }
+    },
+    "expiringStock": {
+        "title": "Expiring stock",
+        "description": "Lots by expiry date (from receipts with expiry). Sales do not yet deduct lots (FEFO).",
+        "within_days": "Within (days)",
+        "empty": "No lots expiring in the selected window",
+        "fields": {
+            "product": "Product",
+            "warehouse": "Warehouse",
+            "expiry_date": "Expiry",
+            "qty": "On hand",
+            "days_left": "Days left"
+        }
     },
     "inventory": {
         "title": "Inventory overview",

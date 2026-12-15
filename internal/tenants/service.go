@@ -38,6 +38,11 @@ type FinancialSettingsSeeder interface {
 	SeedIfMissing(ctx context.Context, tenantID uuid.UUID, market string) error
 }
 
+// MenuPresetSeeder applies vertical-specific sidebar presets per tenant.
+type MenuPresetSeeder interface {
+	SeedForVertical(ctx context.Context, tenantID uuid.UUID, vertical string) error
+}
+
 type Service struct {
 	repo              *Repository
 	users             user_repo.Querier
@@ -45,12 +50,14 @@ type Service struct {
 	groupSeeder       CustomerGroupSeeder
 	catalogSeeder     DemoCatalogSeeder
 	financialSeeder   FinancialSettingsSeeder
+	menuPresetSeeder  MenuPresetSeeder
 }
 
-func NewService(repo *Repository, users user_repo.Querier, log logger.ILogger, groupSeeder CustomerGroupSeeder, catalogSeeder DemoCatalogSeeder, financialSeeder FinancialSettingsSeeder) *Service {
+func NewService(repo *Repository, users user_repo.Querier, log logger.ILogger, groupSeeder CustomerGroupSeeder, catalogSeeder DemoCatalogSeeder, financialSeeder FinancialSettingsSeeder, menuPresetSeeder MenuPresetSeeder) *Service {
 	return &Service{
 		repo: repo, users: users, log: log,
 		groupSeeder: groupSeeder, catalogSeeder: catalogSeeder, financialSeeder: financialSeeder,
+		menuPresetSeeder: menuPresetSeeder,
 	}
 }
 
@@ -138,6 +145,11 @@ func (s *Service) Create(ctx context.Context, req CreateTenantRequest) (Summary,
 	if seedDemo && s.catalogSeeder != nil {
 		if err := s.catalogSeeder.SeedDemoCatalog(ctx, row.ID, market, vertical); err != nil {
 			s.log.Warnf("seed demo catalog for tenant %s (%s/%s): %v", row.ID, market, vertical, err)
+		}
+	}
+	if s.menuPresetSeeder != nil {
+		if err := s.menuPresetSeeder.SeedForVertical(ctx, row.ID, vertical); err != nil {
+			s.log.Warnf("menu preset for tenant %s: %v", row.ID, err)
 		}
 	}
 	return summaryFromRow(row), nil

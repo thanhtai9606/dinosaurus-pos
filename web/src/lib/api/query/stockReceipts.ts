@@ -21,6 +21,7 @@ export type StockReceiptItem = {
     line_total?: number
     product_cost_price?: number
     product_sell_price?: number
+    expiry_date?: string
 }
 
 export type StockReceipt = {

@@ -132,6 +132,7 @@
         "stock_movements": "Sổ biến động",
         "suppliers": "Nhà cung cấp",
         "stock_receipts": "Nhập hàng",
+        "purchase_orders": "Đặt hàng NCC",
         "supplier_debts": "Công nợ NCC",
         "customer_debts": "Công nợ khách",
         "retail_pos": "Bán hàng POS",
@@ -1586,7 +1587,7 @@
         "filters": {
             "search_label": "Tìm kiếm"
         },
-        "actions": { "add": "Thêm NCC" },
+        "actions": { "add": "Thêm NCC", "view_debts": "Xem công nợ NCC" },
         "fields": {
             "code": "Mã",
             "name": "Tên",
@@ -1656,7 +1657,9 @@
             "unit_sell_hint": "Điền > 0 để cập nhật giá bán sản phẩm khi hoàn tất",
             "current_prices": "Hiện tại: vốn {{cost}} · bán {{sell}}",
             "optional": "Để trống = giữ giá bán",
-            "line_total": "Tổng dòng"
+            "line_total": "Tổng dòng",
+            "expiry_date": "HSD",
+            "expiry_date_hint": "Tuỳ chọn — khi hoàn tất nhập sẽ ghi nhận lô theo ngày hết hạn"
         },
         "status": {
             "draft": "Nháp",
@@ -1718,6 +1721,52 @@
         "title": "Xuất Excel",
         "success": "Đang tải file",
         "failed": "Xuất file thất bại"
+    },
+    "purchaseOrders": {
+        "title": "Đơn đặt hàng NCC",
+        "actions": {
+            "create": "Tạo đơn",
+            "save_draft": "Lưu nháp",
+            "confirm": "Xác nhận đơn",
+            "create_receipt": "Tạo phiếu nhập"
+        },
+        "fields": {
+            "po_no": "Số PO",
+            "supplier": "Nhà cung cấp",
+            "status": "Trạng thái",
+            "expected_at": "Ngày dự kiến giao",
+            "estimated_total": "Tạm tính"
+        },
+        "status": {
+            "draft": "Nháp",
+            "confirmed": "Đã xác nhận",
+            "closed": "Đã nhận đủ",
+            "cancelled": "Đã hủy"
+        },
+        "form": {
+            "create_title": "Đơn đặt hàng mới",
+            "subtitle": "Đặt hàng trước — xác nhận rồi tạo phiếu nhập khi hàng về."
+        },
+        "messages": {
+            "created": "Đã tạo đơn đặt hàng",
+            "create_failed": "Không tạo được đơn",
+            "create_denied": "Không có quyền tạo đơn đặt hàng",
+            "confirmed": "Đã xác nhận đơn",
+            "receipt_created": "Đã tạo phiếu nhập {{id}}"
+        }
+    },
+    "expiringStock": {
+        "title": "Hàng sắp hết hạn",
+        "description": "Lô tồn theo HSD (sau khi nhập kho có ghi HSD). Bán hàng chưa trừ theo lô FEFO.",
+        "within_days": "Trong (ngày)",
+        "empty": "Không có lô sắp hết hạn trong khoảng đã chọn",
+        "fields": {
+            "product": "Sản phẩm",
+            "warehouse": "Kho",
+            "expiry_date": "HSD",
+            "qty": "SL tồn",
+            "days_left": "Còn (ngày)"
+        }
     },
     "inventory": {
         "title": "Tổng quan tồn kho",

@@ -19,6 +19,7 @@ type Props = {
     onChangeSaleUnit: (lineKey: string, unit: StockReceiptLine['saleUnit']) => void
     onSetUnitCost: (lineKey: string, value: number) => void
     onSetUnitSell: (lineKey: string, value: number | undefined) => void
+    onSetExpiryDate?: (lineKey: string, value: string | undefined) => void
     onRemove: (lineKey: string) => void
 }
 
@@ -31,8 +32,10 @@ export function StockReceiptLineItemsTable({
     onChangeSaleUnit,
     onSetUnitCost,
     onSetUnitSell,
+    onSetExpiryDate,
     onRemove,
 }: Props) {
+    const showExpiry = Boolean(onSetExpiryDate) || lines.some((l) => l.expiry_date)
     const formatMoney = useFormatMoney()
 
     return (
@@ -51,6 +54,11 @@ export function StockReceiptLineItemsTable({
                         <TableHead className="w-32" title={t('stockReceipts.fields.unit_sell_hint')}>
                             {t('stockReceipts.fields.unit_sell_price')}
                         </TableHead>
+                        {showExpiry && (
+                            <TableHead className="w-36" title={t('stockReceipts.fields.expiry_date_hint')}>
+                                {t('stockReceipts.fields.expiry_date')}
+                            </TableHead>
+                        )}
                         <TableHead className="w-28 text-right">{t('stockReceipts.fields.line_total')}</TableHead>
                         {!readOnly && <TableHead className="w-12" />}
                     </TableRow>
@@ -58,7 +66,10 @@ export function StockReceiptLineItemsTable({
                 <TableBody>
                     {lines.length === 0 ? (
                         <TableRow>
-                            <TableCell colSpan={readOnly ? 8 : 9} className="h-28 text-center text-muted-foreground">
+                            <TableCell
+                                colSpan={(readOnly ? 8 : 9) + (showExpiry ? 1 : 0)}
+                                className="h-28 text-center text-muted-foreground"
+                            >
                                 {t('stockReceipts.form.empty_lines')}
                             </TableCell>
                         </TableRow>
@@ -144,6 +155,22 @@ export function StockReceiptLineItemsTable({
                                             />
                                         )}
                                     </TableCell>
+                                    {showExpiry && (
+                                        <TableCell>
+                                            {readOnly || !onSetExpiryDate ? (
+                                                line.expiry_date || '—'
+                                            ) : (
+                                                <Input
+                                                    type="date"
+                                                    className="h-8"
+                                                    value={line.expiry_date ?? ''}
+                                                    onChange={(e) =>
+                                                        onSetExpiryDate(lineKey, e.target.value || undefined)
+                                                    }
+                                                />
+                                            )}
+                                        </TableCell>
+                                    )}
                                     <TableCell className="text-right font-medium">{formatMoney(lineTotal)}</TableCell>
                                     {!readOnly && (
                                         <TableCell>

@@ -20,6 +20,7 @@ export const TENANT_MENU_CATALOG: MenuCatalogItem[] = [
     { key: 'retail_pos', path: '/retail-pos', labelKey: 'sidebar.retail_pos', sectionKey: 'sidebar.sales', defaultRoles: ['admin', 'manager', 'cashier'] },
     { key: 'sales_returns', path: '/sales-returns', labelKey: 'sidebar.sales_returns', sectionKey: 'sidebar.sales', defaultRoles: ['admin', 'manager', 'cashier'] },
     { key: 'sales_orders', path: '/sales-orders', labelKey: 'sidebar.sales_orders', sectionKey: 'sidebar.sales', defaultRoles: ['admin', 'manager', 'cashier'] },
+    { key: 'transactions', path: '/transactions', labelKey: 'sidebar.transactions', sectionKey: 'sidebar.sales', defaultRoles: ['admin', 'manager', 'cashier'] },
     { key: 'dining_tables', path: '/dining-tables', labelKey: 'sidebar.dining_tables', sectionKey: 'sidebar.sales', defaultRoles: ['admin', 'manager', 'cashier'] },
     { key: 'kitchen', path: '/kitchen', labelKey: 'sidebar.kitchen', sectionKey: 'sidebar.sales', defaultRoles: ['admin', 'manager', 'cashier'] },
     { key: 'products', path: '/product', labelKey: 'sidebar.products', sectionKey: 'sidebar.products_menu', defaultRoles: ['admin', 'manager', 'cashier'] },
@@ -28,6 +29,7 @@ export const TENANT_MENU_CATALOG: MenuCatalogItem[] = [
     { key: 'price_lists', path: '/price-lists', labelKey: 'sidebar.price_lists', sectionKey: 'sidebar.products_menu', defaultRoles: ['admin', 'manager'] },
     { key: 'inventory', path: '/inventory', labelKey: 'sidebar.inventory', sectionKey: 'sidebar.inventory_menu', defaultRoles: ['admin', 'manager'] },
     { key: 'warehouses', path: '/warehouses', labelKey: 'sidebar.warehouses', sectionKey: 'sidebar.inventory_menu', defaultRoles: ['admin', 'manager'] },
+    { key: 'purchase_orders', path: '/purchase-orders', labelKey: 'sidebar.purchase_orders', sectionKey: 'sidebar.inventory_menu', defaultRoles: ['admin', 'manager'] },
     { key: 'stock_receipts', path: '/stock-receipts', labelKey: 'sidebar.stock_receipts', sectionKey: 'sidebar.inventory_menu', defaultRoles: ['admin', 'manager'] },
     { key: 'stock_transfers', path: '/stock-transfers', labelKey: 'sidebar.stock_transfers', sectionKey: 'sidebar.inventory_menu', defaultRoles: ['admin', 'manager'] },
     { key: 'stock_adjustments', path: '/stock-adjustments', labelKey: 'sidebar.stock_adjustments', sectionKey: 'sidebar.inventory_menu', defaultRoles: ['admin', 'manager'] },
@@ -56,7 +58,7 @@ export function effectiveRolesForKey(
 ): TenantRole[] {
     const def = defaults?.[key] ?? MENU_BY_KEY[key]?.defaultRoles ?? []
     const custom = overrides?.[key]
-    if (custom && custom.length > 0) return custom
+    if (custom !== undefined) return custom
     return def
 }
 

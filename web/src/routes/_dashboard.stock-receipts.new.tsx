@@ -180,6 +180,7 @@ function StockReceiptNewPage() {
                             onChangeSaleUnit={draft.changeSaleUnit}
                             onSetUnitCost={draft.setUnitCost}
                             onSetUnitSell={draft.setUnitSell}
+                            onSetExpiryDate={draft.setExpiryDate}
                             onRemove={draft.removeLine}
                         />
                     </div>

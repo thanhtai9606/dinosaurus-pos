@@ -16,4 +16,7 @@ export const LIST_SCOPES = {
     purchaseOrders: 'purchase-orders',
     priceLists: 'price-lists',
     stockMovements: 'stock-movements',
+    stockAdjustments: 'stock-adjustments',
+    stockTransfers: 'stock-transfers',
+    stockTakes: 'stock-takes',
 } as const

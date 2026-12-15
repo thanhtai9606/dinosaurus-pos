@@ -1791,45 +1791,104 @@
         "type": "Type",
         "delta": "Qty Δ"
     },
+    "stockOps": {
+        "empty_lines": "Scan or search to add lines",
+        "list_empty": "No documents yet",
+        "messages": {
+            "product_not_found": "Product not found"
+        }
+    },
     "stockAdjustments": {
         "title": "Stock adjustments",
         "new": "New adjustment",
         "doc_no": "Doc #",
         "warehouse": "Warehouse",
         "reason": "Reason",
-        "status": "Status",
+        "status_column": "Status",
         "complete": "Complete",
         "completed": "Adjustment completed",
         "complete_failed": "Could not complete",
-        "form_title": "Quick adjustment",
+        "form_subtitle": "Change on-hand qty per warehouse (+ increase, − decrease).",
         "pick_warehouse": "Select warehouse",
-        "product_id": "Product ID",
-        "product_id_hint": "UUID from product list (improve with search later)",
-        "delta": "Quantity change (+/-)",
-        "validation": "Warehouse and product required",
+        "delta": "Qty Δ (+/−)",
+        "delta_hint": "Positive adds stock; negative removes",
+        "save_draft": "Save draft",
         "save_and_complete": "Save & complete",
-        "create_failed": "Could not create adjustment"
+        "create_failed": "Could not create adjustment",
+        "reasons": {
+            "correction": "Correction",
+            "damage": "Damage",
+            "restock": "Restock"
+        },
+        "status": {
+            "draft": "Draft",
+            "completed": "Completed",
+            "cancelled": "Cancelled"
+        },
+        "messages": {
+            "created": "Adjustment created"
+        }
     },
     "stockTransfers": {
         "title": "Stock transfers",
-        "hint": "Create transfers via API or upcoming UI; list shows draft/completed.",
+        "hint": "Move stock between warehouses — deduct source, add destination.",
+        "new": "New transfer",
         "doc_no": "Doc #",
         "from": "From",
         "to": "To",
-        "status": "Status",
-        "complete": "Complete",
+        "quantity": "Quantity",
+        "status_column": "Status",
+        "complete": "Complete transfer",
         "completed": "Transfer completed",
-        "complete_failed": "Could not complete"
+        "complete_failed": "Could not complete",
+        "create_failed": "Could not create transfer",
+        "form_subtitle": "Pick warehouses and scan items to move.",
+        "save_draft": "Save draft",
+        "save_and_complete": "Save & transfer now",
+        "same_warehouse": "Source and destination must differ",
+        "status": {
+            "draft": "Draft",
+            "completed": "Completed",
+            "cancelled": "Cancelled"
+        },
+        "messages": {
+            "created": "Transfer created"
+        }
     },
     "stockTakes": {
         "title": "Stock takes",
-        "hint": "Open sessions via API; post to apply count variances.",
+        "hint": "Count physically, then post to apply variances.",
+        "new": "New stock take",
         "doc_no": "Doc #",
         "warehouse": "Warehouse",
-        "status": "Status",
+        "status_column": "Status",
         "post": "Post counts",
         "posted": "Stock take posted",
-        "post_failed": "Could not post"
+        "post_failed": "Could not post",
+        "create_failed": "Could not start session",
+        "save_failed": "Could not save",
+        "form_subtitle": "Enter counted qty; system compares to book stock.",
+        "start_session": "Start stock take",
+        "load_warehouse": "Load warehouse stock",
+        "counted_qty": "Counted",
+        "counted_hint": "Physical count",
+        "system_qty": "Book qty",
+        "diff": "Variance",
+        "save": "Save",
+        "continue": "Continue count",
+        "lines": "{{count}} lines",
+        "variance_units": "{{count}} units total variance",
+        "imported": "Loaded {{count}} items from warehouse",
+        "status": {
+            "draft": "Draft",
+            "counting": "Counting",
+            "posted": "Posted",
+            "cancelled": "Cancelled"
+        },
+        "messages": {
+            "created": "Stock take started",
+            "saved": "Counts saved"
+        }
     },
     "customers": {
         "title": "Customers",

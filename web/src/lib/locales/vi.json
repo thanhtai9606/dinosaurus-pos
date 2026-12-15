@@ -1805,45 +1805,104 @@
         "type": "Loại",
         "delta": "SL Δ"
     },
+    "stockOps": {
+        "empty_lines": "Quét hoặc tìm hàng để thêm dòng",
+        "list_empty": "Chưa có phiếu",
+        "messages": {
+            "product_not_found": "Không tìm thấy sản phẩm"
+        }
+    },
     "stockAdjustments": {
         "title": "Điều chỉnh kho",
         "new": "Phiếu mới",
         "doc_no": "Số phiếu",
         "warehouse": "Kho",
         "reason": "Lý do",
-        "status": "Trạng thái",
+        "status_column": "Trạng thái",
         "complete": "Hoàn tất",
         "completed": "Đã hoàn tất điều chỉnh",
         "complete_failed": "Hoàn tất thất bại",
-        "form_title": "Điều chỉnh nhanh",
+        "form_subtitle": "Điều chỉnh SL tồn theo kho (+ tăng, − giảm).",
         "pick_warehouse": "Chọn kho",
-        "product_id": "ID sản phẩm",
-        "product_id_hint": "UUID từ danh sách SP",
-        "delta": "Thay đổi SL (+/-)",
-        "validation": "Cần kho và sản phẩm",
+        "delta": "SL Δ (+/−)",
+        "delta_hint": "Số dương tăng tồn, số âm giảm tồn",
+        "save_draft": "Lưu nháp",
         "save_and_complete": "Lưu & hoàn tất",
-        "create_failed": "Không tạo được phiếu"
+        "create_failed": "Không tạo được phiếu",
+        "reasons": {
+            "correction": "Hiệu chỉnh",
+            "damage": "Hư hỏng",
+            "restock": "Bù tồn"
+        },
+        "status": {
+            "draft": "Nháp",
+            "completed": "Đã xong",
+            "cancelled": "Đã hủy"
+        },
+        "messages": {
+            "created": "Đã tạo phiếu điều chỉnh"
+        }
     },
     "stockTransfers": {
         "title": "Chuyển kho",
-        "hint": "Tạo phiếu qua API hoặc UI sắp có.",
+        "hint": "Chuyển hàng giữa các kho — trừ kho nguồn, cộng kho đích.",
+        "new": "Phiếu chuyển mới",
         "doc_no": "Số phiếu",
         "from": "Từ kho",
         "to": "Đến kho",
-        "status": "Trạng thái",
-        "complete": "Hoàn tất",
+        "quantity": "Số lượng",
+        "status_column": "Trạng thái",
+        "complete": "Hoàn tất chuyển",
         "completed": "Đã chuyển kho",
-        "complete_failed": "Hoàn tất thất bại"
+        "complete_failed": "Hoàn tất thất bại",
+        "create_failed": "Không tạo được phiếu",
+        "form_subtitle": "Chọn kho nguồn/đích và quét hàng cần chuyển.",
+        "save_draft": "Lưu nháp",
+        "save_and_complete": "Lưu & chuyển ngay",
+        "same_warehouse": "Kho nguồn và đích phải khác nhau",
+        "status": {
+            "draft": "Nháp",
+            "completed": "Đã xong",
+            "cancelled": "Đã hủy"
+        },
+        "messages": {
+            "created": "Đã tạo phiếu chuyển"
+        }
     },
     "stockTakes": {
         "title": "Kiểm kê",
-        "hint": "Mở phiên qua API; post để cập nhật chênh lệch.",
+        "hint": "Đếm thực tế, chốt để cập nhật chênh lệch vào kho.",
+        "new": "Mở phiên kiểm kê",
         "doc_no": "Số phiếu",
         "warehouse": "Kho",
-        "status": "Trạng thái",
+        "status_column": "Trạng thái",
         "post": "Chốt kiểm kê",
         "posted": "Đã chốt kiểm kê",
-        "post_failed": "Chốt thất bại"
+        "post_failed": "Chốt thất bại",
+        "create_failed": "Không tạo được phiên",
+        "save_failed": "Không lưu được",
+        "form_subtitle": "Nhập SL đếm được; hệ thống so với tồn sổ.",
+        "start_session": "Bắt đầu kiểm kê",
+        "load_warehouse": "Lấy tồn kho",
+        "counted_qty": "SL đếm",
+        "counted_hint": "Số lượng đếm thực tế",
+        "system_qty": "Tồn sổ",
+        "diff": "Lệch",
+        "save": "Lưu",
+        "continue": "Tiếp tục đếm",
+        "lines": "{{count}} dòng",
+        "variance_units": "Lệch tổng {{count}} đơn vị",
+        "imported": "Đã nạp {{count}} mặt hàng từ tồn kho",
+        "status": {
+            "draft": "Nháp",
+            "counting": "Đang đếm",
+            "posted": "Đã chốt",
+            "cancelled": "Đã hủy"
+        },
+        "messages": {
+            "created": "Đã mở phiên kiểm kê",
+            "saved": "Đã lưu số đếm"
+        }
     },
     "customers": {
         "title": "Khách hàng",

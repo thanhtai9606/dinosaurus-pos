@@ -1779,45 +1779,104 @@
         "type": "Tipe",
         "delta": "Qty Δ"
     },
+    "stockOps": {
+        "empty_lines": "Pindai atau cari untuk menambah baris",
+        "list_empty": "Belum ada dokumen",
+        "messages": {
+            "product_not_found": "Produk tidak ditemukan"
+        }
+    },
     "stockAdjustments": {
         "title": "Penyesuaian stok",
-        "new": "Baru",
+        "new": "Penyesuaian baru",
         "doc_no": "No. dokumen",
         "warehouse": "Gudang",
         "reason": "Alasan",
-        "status": "Status",
+        "status_column": "Status",
         "complete": "Selesaikan",
         "completed": "Penyesuaian selesai",
         "complete_failed": "Gagal menyelesaikan",
-        "form_title": "Penyesuaian cepat",
+        "form_subtitle": "Ubah stok per gudang (+ tambah, − kurangi).",
         "pick_warehouse": "Pilih gudang",
-        "product_id": "ID produk",
-        "product_id_hint": "UUID dari daftar produk",
-        "delta": "Perubahan qty (+/-)",
-        "validation": "Gudang dan produk wajib",
+        "delta": "Qty Δ (+/−)",
+        "delta_hint": "Positif menambah stok; negatif mengurangi",
+        "save_draft": "Simpan draf",
         "save_and_complete": "Simpan & selesaikan",
-        "create_failed": "Gagal membuat penyesuaian"
+        "create_failed": "Gagal membuat penyesuaian",
+        "reasons": {
+            "correction": "Koreksi",
+            "damage": "Rusak",
+            "restock": "Restock"
+        },
+        "status": {
+            "draft": "Draf",
+            "completed": "Selesai",
+            "cancelled": "Dibatalkan"
+        },
+        "messages": {
+            "created": "Penyesuaian dibuat"
+        }
     },
     "stockTransfers": {
         "title": "Transfer stok",
-        "hint": "Buat transfer via API; daftar draft/selesai.",
+        "hint": "Pindahkan barang antar gudang.",
+        "new": "Transfer baru",
         "doc_no": "No. dokumen",
         "from": "Dari",
         "to": "Ke",
-        "status": "Status",
-        "complete": "Selesaikan",
+        "quantity": "Jumlah",
+        "status_column": "Status",
+        "complete": "Selesaikan transfer",
         "completed": "Transfer selesai",
-        "complete_failed": "Gagal menyelesaikan"
+        "complete_failed": "Gagal menyelesaikan",
+        "create_failed": "Gagal membuat transfer",
+        "form_subtitle": "Pilih gudang dan pindai barang.",
+        "save_draft": "Simpan draf",
+        "save_and_complete": "Simpan & transfer",
+        "same_warehouse": "Gudang asal dan tujuan harus berbeda",
+        "status": {
+            "draft": "Draf",
+            "completed": "Selesai",
+            "cancelled": "Dibatalkan"
+        },
+        "messages": {
+            "created": "Transfer dibuat"
+        }
     },
     "stockTakes": {
         "title": "Stok opname",
-        "hint": "Buka sesi via API; post untuk selisih.",
+        "hint": "Hitung fisik, lalu post untuk selisih.",
+        "new": "Opname baru",
         "doc_no": "No. dokumen",
         "warehouse": "Gudang",
-        "status": "Status",
+        "status_column": "Status",
         "post": "Post opname",
         "posted": "Opname diposting",
-        "post_failed": "Gagal posting"
+        "post_failed": "Gagal posting",
+        "create_failed": "Gagal memulai sesi",
+        "save_failed": "Gagal menyimpan",
+        "form_subtitle": "Isi qty hitung; dibandingkan dengan stok sistem.",
+        "start_session": "Mulai opname",
+        "load_warehouse": "Muat stok gudang",
+        "counted_qty": "Terhitung",
+        "counted_hint": "Jumlah fisik",
+        "system_qty": "Stok buku",
+        "diff": "Selisih",
+        "save": "Simpan",
+        "continue": "Lanjut hitung",
+        "lines": "{{count}} baris",
+        "variance_units": "Total selisih {{count}} unit",
+        "imported": "Memuat {{count}} item dari gudang",
+        "status": {
+            "draft": "Draf",
+            "counting": "Menghitung",
+            "posted": "Diposting",
+            "cancelled": "Dibatalkan"
+        },
+        "messages": {
+            "created": "Sesi opname dimulai",
+            "saved": "Hitungan disimpan"
+        }
     },
     "customers": {
         "title": "Pelanggan",

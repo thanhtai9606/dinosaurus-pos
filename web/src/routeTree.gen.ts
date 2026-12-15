@@ -52,6 +52,9 @@ import { Route as DashboardPlatformUsersRouteImport } from './routes/_dashboard.
 import { Route as DashboardPurchaseOrdersNewRouteImport } from './routes/_dashboard.purchase-orders.new'
 import { Route as DashboardStockAdjustmentsNewRouteImport } from './routes/_dashboard.stock-adjustments.new'
 import { Route as DashboardStockReceiptsNewRouteImport } from './routes/_dashboard.stock-receipts.new'
+import { Route as DashboardStockTakesStockTakeIdRouteImport } from './routes/_dashboard.stock-takes.$stockTakeId'
+import { Route as DashboardStockTakesNewRouteImport } from './routes/_dashboard.stock-takes.new'
+import { Route as DashboardStockTransfersNewRouteImport } from './routes/_dashboard.stock-transfers.new'
 
 const LocaleRoute = LocaleRouteImport.update({
   id: '/$locale',
@@ -272,6 +275,23 @@ const DashboardStockReceiptsNewRoute =
     path: '/new',
     getParentRoute: () => DashboardStockReceiptsRoute,
   } as any)
+const DashboardStockTakesStockTakeIdRoute =
+  DashboardStockTakesStockTakeIdRouteImport.update({
+    id: '/$stockTakeId',
+    path: '/$stockTakeId',
+    getParentRoute: () => DashboardStockTakesRoute,
+  } as any)
+const DashboardStockTakesNewRoute = DashboardStockTakesNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => DashboardStockTakesRoute,
+} as any)
+const DashboardStockTransfersNewRoute =
+  DashboardStockTransfersNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => DashboardStockTransfersRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/$locale': typeof LocaleRouteWithChildren
@@ -301,8 +321,8 @@ export interface FileRoutesByFullPath {
   '/stock-adjustments': typeof DashboardStockAdjustmentsRouteWithChildren
   '/stock-movements': typeof DashboardStockMovementsRoute
   '/stock-receipts': typeof DashboardStockReceiptsRouteWithChildren
-  '/stock-takes': typeof DashboardStockTakesRoute
-  '/stock-transfers': typeof DashboardStockTransfersRoute
+  '/stock-takes': typeof DashboardStockTakesRouteWithChildren
+  '/stock-transfers': typeof DashboardStockTransfersRouteWithChildren
   '/supplier-debts': typeof DashboardSupplierDebtsRoute
   '/suppliers': typeof DashboardSuppliersRoute
   '/tenants': typeof DashboardTenantsRoute
@@ -316,6 +336,9 @@ export interface FileRoutesByFullPath {
   '/purchase-orders/new': typeof DashboardPurchaseOrdersNewRoute
   '/stock-adjustments/new': typeof DashboardStockAdjustmentsNewRoute
   '/stock-receipts/new': typeof DashboardStockReceiptsNewRoute
+  '/stock-takes/$stockTakeId': typeof DashboardStockTakesStockTakeIdRoute
+  '/stock-takes/new': typeof DashboardStockTakesNewRoute
+  '/stock-transfers/new': typeof DashboardStockTransfersNewRoute
 }
 export interface FileRoutesByTo {
   '/$locale': typeof LocaleRouteWithChildren
@@ -344,8 +367,8 @@ export interface FileRoutesByTo {
   '/stock-adjustments': typeof DashboardStockAdjustmentsRouteWithChildren
   '/stock-movements': typeof DashboardStockMovementsRoute
   '/stock-receipts': typeof DashboardStockReceiptsRouteWithChildren
-  '/stock-takes': typeof DashboardStockTakesRoute
-  '/stock-transfers': typeof DashboardStockTransfersRoute
+  '/stock-takes': typeof DashboardStockTakesRouteWithChildren
+  '/stock-transfers': typeof DashboardStockTransfersRouteWithChildren
   '/supplier-debts': typeof DashboardSupplierDebtsRoute
   '/suppliers': typeof DashboardSuppliersRoute
   '/tenants': typeof DashboardTenantsRoute
@@ -360,6 +383,9 @@ export interface FileRoutesByTo {
   '/purchase-orders/new': typeof DashboardPurchaseOrdersNewRoute
   '/stock-adjustments/new': typeof DashboardStockAdjustmentsNewRoute
   '/stock-receipts/new': typeof DashboardStockReceiptsNewRoute
+  '/stock-takes/$stockTakeId': typeof DashboardStockTakesStockTakeIdRoute
+  '/stock-takes/new': typeof DashboardStockTakesNewRoute
+  '/stock-transfers/new': typeof DashboardStockTransfersNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -390,8 +416,8 @@ export interface FileRoutesById {
   '/_dashboard/stock-adjustments': typeof DashboardStockAdjustmentsRouteWithChildren
   '/_dashboard/stock-movements': typeof DashboardStockMovementsRoute
   '/_dashboard/stock-receipts': typeof DashboardStockReceiptsRouteWithChildren
-  '/_dashboard/stock-takes': typeof DashboardStockTakesRoute
-  '/_dashboard/stock-transfers': typeof DashboardStockTransfersRoute
+  '/_dashboard/stock-takes': typeof DashboardStockTakesRouteWithChildren
+  '/_dashboard/stock-transfers': typeof DashboardStockTransfersRouteWithChildren
   '/_dashboard/supplier-debts': typeof DashboardSupplierDebtsRoute
   '/_dashboard/suppliers': typeof DashboardSuppliersRoute
   '/_dashboard/tenants': typeof DashboardTenantsRoute
@@ -406,6 +432,9 @@ export interface FileRoutesById {
   '/_dashboard/purchase-orders/new': typeof DashboardPurchaseOrdersNewRoute
   '/_dashboard/stock-adjustments/new': typeof DashboardStockAdjustmentsNewRoute
   '/_dashboard/stock-receipts/new': typeof DashboardStockReceiptsNewRoute
+  '/_dashboard/stock-takes/$stockTakeId': typeof DashboardStockTakesStockTakeIdRoute
+  '/_dashboard/stock-takes/new': typeof DashboardStockTakesNewRoute
+  '/_dashboard/stock-transfers/new': typeof DashboardStockTransfersNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -452,6 +481,9 @@ export interface FileRouteTypes {
     | '/purchase-orders/new'
     | '/stock-adjustments/new'
     | '/stock-receipts/new'
+    | '/stock-takes/$stockTakeId'
+    | '/stock-takes/new'
+    | '/stock-transfers/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/$locale'
@@ -496,6 +528,9 @@ export interface FileRouteTypes {
     | '/purchase-orders/new'
     | '/stock-adjustments/new'
     | '/stock-receipts/new'
+    | '/stock-takes/$stockTakeId'
+    | '/stock-takes/new'
+    | '/stock-transfers/new'
   id:
     | '__root__'
     | '/$locale'
@@ -541,6 +576,9 @@ export interface FileRouteTypes {
     | '/_dashboard/purchase-orders/new'
     | '/_dashboard/stock-adjustments/new'
     | '/_dashboard/stock-receipts/new'
+    | '/_dashboard/stock-takes/$stockTakeId'
+    | '/_dashboard/stock-takes/new'
+    | '/_dashboard/stock-transfers/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -852,6 +890,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardStockReceiptsNewRouteImport
       parentRoute: typeof DashboardStockReceiptsRoute
     }
+    '/_dashboard/stock-takes/$stockTakeId': {
+      id: '/_dashboard/stock-takes/$stockTakeId'
+      path: '/$stockTakeId'
+      fullPath: '/stock-takes/$stockTakeId'
+      preLoaderRoute: typeof DashboardStockTakesStockTakeIdRouteImport
+      parentRoute: typeof DashboardStockTakesRoute
+    }
+    '/_dashboard/stock-takes/new': {
+      id: '/_dashboard/stock-takes/new'
+      path: '/new'
+      fullPath: '/stock-takes/new'
+      preLoaderRoute: typeof DashboardStockTakesNewRouteImport
+      parentRoute: typeof DashboardStockTakesRoute
+    }
+    '/_dashboard/stock-transfers/new': {
+      id: '/_dashboard/stock-transfers/new'
+      path: '/new'
+      fullPath: '/stock-transfers/new'
+      preLoaderRoute: typeof DashboardStockTransfersNewRouteImport
+      parentRoute: typeof DashboardStockTransfersRoute
+    }
   }
 }
 
@@ -908,6 +967,33 @@ const DashboardStockReceiptsRouteWithChildren =
     DashboardStockReceiptsRouteChildren,
   )
 
+interface DashboardStockTakesRouteChildren {
+  DashboardStockTakesStockTakeIdRoute: typeof DashboardStockTakesStockTakeIdRoute
+  DashboardStockTakesNewRoute: typeof DashboardStockTakesNewRoute
+}
+
+const DashboardStockTakesRouteChildren: DashboardStockTakesRouteChildren = {
+  DashboardStockTakesStockTakeIdRoute: DashboardStockTakesStockTakeIdRoute,
+  DashboardStockTakesNewRoute: DashboardStockTakesNewRoute,
+}
+
+const DashboardStockTakesRouteWithChildren =
+  DashboardStockTakesRoute._addFileChildren(DashboardStockTakesRouteChildren)
+
+interface DashboardStockTransfersRouteChildren {
+  DashboardStockTransfersNewRoute: typeof DashboardStockTransfersNewRoute
+}
+
+const DashboardStockTransfersRouteChildren: DashboardStockTransfersRouteChildren =
+  {
+    DashboardStockTransfersNewRoute: DashboardStockTransfersNewRoute,
+  }
+
+const DashboardStockTransfersRouteWithChildren =
+  DashboardStockTransfersRoute._addFileChildren(
+    DashboardStockTransfersRouteChildren,
+  )
+
 interface DashboardRouteChildren {
   DashboardAccountRoute: typeof DashboardAccountRoute
   DashboardActivityLogsRoute: typeof DashboardActivityLogsRoute
@@ -932,8 +1018,8 @@ interface DashboardRouteChildren {
   DashboardStockAdjustmentsRoute: typeof DashboardStockAdjustmentsRouteWithChildren
   DashboardStockMovementsRoute: typeof DashboardStockMovementsRoute
   DashboardStockReceiptsRoute: typeof DashboardStockReceiptsRouteWithChildren
-  DashboardStockTakesRoute: typeof DashboardStockTakesRoute
-  DashboardStockTransfersRoute: typeof DashboardStockTransfersRoute
+  DashboardStockTakesRoute: typeof DashboardStockTakesRouteWithChildren
+  DashboardStockTransfersRoute: typeof DashboardStockTransfersRouteWithChildren
   DashboardSupplierDebtsRoute: typeof DashboardSupplierDebtsRoute
   DashboardSuppliersRoute: typeof DashboardSuppliersRoute
   DashboardTenantsRoute: typeof DashboardTenantsRoute
@@ -971,8 +1057,8 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardStockAdjustmentsRoute: DashboardStockAdjustmentsRouteWithChildren,
   DashboardStockMovementsRoute: DashboardStockMovementsRoute,
   DashboardStockReceiptsRoute: DashboardStockReceiptsRouteWithChildren,
-  DashboardStockTakesRoute: DashboardStockTakesRoute,
-  DashboardStockTransfersRoute: DashboardStockTransfersRoute,
+  DashboardStockTakesRoute: DashboardStockTakesRouteWithChildren,
+  DashboardStockTransfersRoute: DashboardStockTransfersRouteWithChildren,
   DashboardSupplierDebtsRoute: DashboardSupplierDebtsRoute,
   DashboardSuppliersRoute: DashboardSuppliersRoute,
   DashboardTenantsRoute: DashboardTenantsRoute,
